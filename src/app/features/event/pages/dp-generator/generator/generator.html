@@ -282,17 +282,14 @@
         ></div>
       </div>
 
-      <!-- 4. Participant Name & Mono Subtitle (Slide 05 Typography) -->
-      <div class="space-y-2.5">
-        <div class="flex items-center gap-2">
-          <span
-            class="inline-block w-3 h-3 rounded-full border border-[#1E1E1E]"
-            [style.background-color]="effectiveAccent()"
-          ></span>
-          <span
-            class="font-google-mono text-[13px] font-semibold tracking-[0.14em] uppercase"
-            [style.color]="palette().muted"
-          >
+      <!-- 4. Main Statement ("JE SERAI AU DEVFEST KIVU") + Participant Name & Subtitle -->
+      <div class="space-y-3">
+        <div
+          class="inline-flex items-center gap-2.5 px-5 py-2 rounded-2xl border-[2.5px] max-w-full"
+          [style.background-color]="effectiveAccent()"
+          style="border-color: #1e1e1e; color: #1e1e1e"
+        >
+          <span class="font-extrabold text-[20px] leading-[1.1] tracking-[0.03em] uppercase">
             {{ roleTheme().statementFr }}
           </span>
         </div>
@@ -665,17 +662,16 @@
           [style.background-color]="palette().card"
           [style.border-color]="palette().stroke"
         >
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span
-              class="font-google-mono text-[13px] font-bold tracking-[0.14em] uppercase px-3 py-1 rounded-full border-[2px]"
-              [style.background-color]="effectiveQuoteBg()"
-              [style.border-color]="palette().stroke"
-              [style.color]="palette().ink"
+              class="text-[18px] font-extrabold tracking-[0.03em] uppercase px-4 py-2 rounded-2xl border-[2.5px] leading-tight"
+              [style.background-color]="effectiveAccent()"
+              style="border-color: #1e1e1e; color: #1e1e1e"
             >
               {{ roleTheme().statementFr }}
             </span>
             <!-- Pixelated # Icon (Slide 16/28) -->
-            <span class="font-google-mono text-[26px] font-bold" [style.color]="effectiveAccent()">
+            <span class="font-google-mono text-[24px] font-bold shrink-0" [style.color]="effectiveAccent()">
               //
             </span>
           </div>

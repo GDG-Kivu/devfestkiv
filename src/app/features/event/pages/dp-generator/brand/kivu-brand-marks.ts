@@ -123,21 +123,12 @@ export class GdgLockup {
       <img
         [src]="customUrl()!"
         alt="DevFest Kivu"
-        crossorigin="anonymous"
-        class="object-contain block"
-        [style.height.px]="height()"
-        style="width: auto"
-      />
-    } @else if (!dark()) {
-      <img
-        src="/assets/logo-devfest-kivu-2026.png"
-        alt="DevFest Kivu 2026"
-        crossorigin="anonymous"
         class="object-contain block"
         [style.height.px]="height()"
         style="width: auto"
       />
     } @else {
+      <!-- 100% inline vector DevFest Kivu 2026 logo (never blanks in html2canvas exports!) -->
       <svg
         [attr.height]="height()"
         [attr.width]="Math.round(height() * 3.45)"
@@ -145,22 +136,22 @@ export class GdgLockup {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="DevFest Kivu"
+        aria-label="DevFest Kivu 2026"
         class="block"
       >
         <!-- Left curly brace { -->
         <path
           d="M52 10H36C21 10 14 18 14 33V64L3 64V96H14V127C14 142 21 150 36 150H52V124H41C36 124 34 121 34 116V90C34 83 30 80 24 80C30 80 34 77 34 70V44C34 39 36 36 41 36H52V10Z"
           [attr.fill]="braceColor()"
-          stroke="#141414"
-          stroke-width="2.5"
+          [attr.stroke]="dark() ? '#141414' : '#1E1E1E'"
+          stroke-width="3"
         />
         <!-- Right curly brace } -->
         <path
           d="M500 10H516C531 10 538 18 538 33V64L549 64V96H538V127C538 142 531 150 516 150H500V124H511C516 124 518 121 518 116V90C518 83 522 80 528 80C522 80 518 77 518 70V44C518 39 516 36 511 36H500V10Z"
           [attr.fill]="braceColor()"
-          stroke="#141414"
-          stroke-width="2.5"
+          [attr.stroke]="dark() ? '#141414' : '#1E1E1E'"
+          stroke-width="3"
         />
 
         <!-- DevFest Wordmark -->
@@ -168,7 +159,7 @@ export class GdgLockup {
           x="276"
           y="82"
           text-anchor="middle"
-          fill="#FFFFFF"
+          [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'"
           font-family="'Google Sans', sans-serif"
           font-weight="700"
           font-size="94"
@@ -179,10 +170,10 @@ export class GdgLockup {
 
         <!-- Left Kivu Mountain + Golden Wave + Rhythm Dots -->
         <g transform="translate(68 96)">
-          <circle cx="10" cy="6" r="4.5" fill="#FFFFFF" />
-          <circle cx="48" cy="9" r="4.5" fill="#FFFFFF" />
-          <circle cx="90" cy="6" r="3.8" fill="#FFFFFF" />
-          <rect x="118" y="4" width="9" height="5" rx="2.5" fill="#FFFFFF" />
+          <circle cx="10" cy="6" r="4.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <circle cx="48" cy="9" r="4.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <circle cx="90" cy="6" r="3.8" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <rect x="118" y="4" width="9" height="5" rx="2.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
           <path
             d="M4 32L31 14L47 34L73 13L92 34L111 14L127 31"
             [attr.stroke]="braceColor()"
@@ -192,14 +183,23 @@ export class GdgLockup {
           />
           <path
             d="M5 54L29 33L51 54H5ZM49 54L71 33L93 54H49ZM91 54L111 33L131 54H91Z"
-            stroke="#FFFFFF"
+            [attr.stroke]="dark() ? '#FFFFFF' : '#1E1E1E'"
             stroke-width="4.5"
             stroke-linejoin="round"
           />
         </g>
 
-        <!-- Center KIVU Solid Pill (T-Shirt style) -->
-        <rect x="212" y="99" width="128" height="50" rx="25" fill="#FFFFFF" />
+        <!-- Center KIVU Capsule -->
+        <rect
+          x="212"
+          y="99"
+          width="128"
+          height="50"
+          rx="25"
+          fill="#FFFFFF"
+          [attr.stroke]="dark() ? '#FFFFFF' : '#1E1E1E'"
+          stroke-width="3.5"
+        />
         <text
           x="276"
           y="134"
@@ -215,10 +215,10 @@ export class GdgLockup {
 
         <!-- Right Kivu Mountain + Golden Wave + Rhythm Dots -->
         <g transform="translate(352 96)">
-          <rect x="4" y="4" width="9" height="5" rx="2.5" fill="#FFFFFF" />
-          <circle cx="38" cy="6" r="3.8" fill="#FFFFFF" />
-          <circle cx="80" cy="9" r="4.5" fill="#FFFFFF" />
-          <circle cx="118" cy="6" r="4.5" fill="#FFFFFF" />
+          <rect x="4" y="4" width="9" height="5" rx="2.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <circle cx="38" cy="6" r="3.8" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <circle cx="80" cy="9" r="4.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
+          <circle cx="118" cy="6" r="4.5" [attr.fill]="dark() ? '#FFFFFF' : '#1E1E1E'" />
           <path
             d="M4 31L20 14L39 34L58 13L84 34L100 14L127 32"
             [attr.stroke]="braceColor()"
@@ -228,7 +228,7 @@ export class GdgLockup {
           />
           <path
             d="M2 54L22 33L42 54H2ZM40 54L62 33L84 54H40ZM82 54L104 33L128 54H82Z"
-            stroke="#FFFFFF"
+            [attr.stroke]="dark() ? '#FFFFFF' : '#1E1E1E'"
             stroke-width="4.5"
             stroke-linejoin="round"
           />

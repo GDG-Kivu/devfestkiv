@@ -16,9 +16,9 @@ import { FormsModule } from '@angular/forms';
 import { Profil } from './profil/profil';
 import { Generator } from './generator/generator';
 import { GdgLockup, KivuCrest, KivuDevfestLogo } from './brand/kivu-brand-marks';
+import { KivuImageCropper } from './cropper/kivu-image-cropper';
 import html2canvas from 'html2canvas-pro';
 import confetti from 'canvas-confetti';
-import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { EventConfigService } from '../../services/event-config.service';
 import { RoleService } from '../../../../core/auth/services/role.service';
 import {
@@ -47,7 +47,7 @@ import { ShareService } from '../../services/share.service';
     GdgLockup,
     KivuCrest,
     KivuDevfestLogo,
-    ImageCropperComponent,
+    KivuImageCropper,
   ],
   templateUrl: './dp-generator.html',
 })
@@ -299,9 +299,21 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onImageCropped(event: ImageCroppedEvent) {
-    if (event.base64) {
-      this.tempCroppedImage.set(event.base64);
+  onCustomCropApplied(croppedBase64: string) {
+    this.previewImage = croppedBase64;
+    this.closeCropperModal();
+    this.imageBase64.set(undefined);
+    this.tempCroppedImage.set(null);
+    this.cdr.detectChanges();
+    this.showToast('Photo appliquée à votre badge !', 'success', 2400);
+
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => {
+        this.previewStageWrapper?.nativeElement?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 120);
     }
   }
 
@@ -445,7 +457,14 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     );
 
     clone.querySelectorAll('img').forEach((img) => {
-      img.crossOrigin = 'anonymous';
+      if (
+        img.src &&
+        img.src.startsWith('http') &&
+        typeof window !== 'undefined' &&
+        !img.src.startsWith(window.location.origin)
+      ) {
+        img.crossOrigin = 'anonymous';
+      }
     });
 
     document.body.appendChild(clone);
