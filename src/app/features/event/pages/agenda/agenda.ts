@@ -290,29 +290,29 @@ export default class AgendaComponent implements OnInit {
     switch (cat) {
       case 'conference':
       case 'conférence':
-        return 'bg-[#00458f] text-white'; // DevFest Bleu
+        return 'bg-[#C3ECF6] text-[#1E1E1E] border-[#1E1E1E]';
       case 'keynote':
-        return 'bg-[#34A853] text-white'; // Google Vert
+        return 'bg-[#CCF6C5] text-[#1E1E1E] border-[#1E1E1E]';
       case 'talk':
-        return 'bg-[#fbbc04] text-[#1a1200] font-bold'; // DevFest Jaune
+        return 'bg-[#FFE7A5] text-[#1E1E1E] border-[#1E1E1E]';
       case 'discussion':
       case 'panel':
-        return 'bg-purple-600 text-white';
+        return 'bg-[#57CAFF] text-[#1E1E1E] border-[#1E1E1E]';
       case 'break':
       case 'pause':
-        return 'bg-slate-400 text-white';
+        return 'bg-[#F0F0F0] text-[#1E1E1E] border-[#1E1E1E]';
       case 'sponsor':
-        return 'bg-emerald-600 text-white';
+        return 'bg-[#5CDB6D] text-[#1E1E1E] border-[#1E1E1E]';
       case 'closing':
       case 'clôture':
-        return 'bg-[#00458f] text-white';
+        return 'bg-[#1E1E1E] text-white border-[#1E1E1E]';
       case 'workshop':
       case 'atelier':
-        return 'bg-[#EA4335] text-white'; // Google Rouge
+        return 'bg-[#F8D8D8] text-[#1E1E1E] border-[#1E1E1E]';
       case 'codelab':
-        return 'bg-sky-600 text-white';
+        return 'bg-[#FFD427] text-[#1E1E1E] border-[#1E1E1E]';
       default:
-        return 'bg-[#00458f] text-white';
+        return 'bg-[#FFE7A5] text-[#1E1E1E] border-[#1E1E1E]';
     }
   }
 }

@@ -1,7 +1,13 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, inject, OnDestroy, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnDestroy,
+  signal,
+} from '@angular/core';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CommonModule } from '@angular/common';
 import { EventConfigService } from '../../../features/event/services/event-config.service';
 
 @Component({
@@ -14,282 +20,158 @@ import { EventConfigService } from '../../../features/event/services/event-confi
   },
   template: `
     <nav
-      class="bg-white/95 transition-colors duration-200" aria-label="Navigation principale">
+      class="bg-white border-b-2 border-[#1E1E1E] transition-colors duration-200"
+      aria-label="Navigation principale"
+    >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <!-- Logo Section -->
+        <div class="flex justify-between items-center h-[68px]">
+          <!-- Official 2026 Kivu Mountain Logo -->
           <div class="flex-shrink-0 flex items-center">
-            <a routerLink="/" class="flex items-center space-x-3" aria-label="DevFest Kivu, retour à l'accueil">
+            <a
+              routerLink="/"
+              class="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] rounded-xl py-1"
+              aria-label="DevFest Kivu, retour à l'accueil"
+            >
               <img
-                src="/assets/logo-1.png"
-                alt="DevFest Kivu Logo"
-                class="nav-logo"
-                width="600"
-                height="173"
+                src="/assets/logo-devfest-kivu-2026.png"
+                alt="DevFest Kivu 2026"
+                class="h-10 sm:h-11 w-auto object-contain block"
+                width="380"
+                height="110"
                 decoding="async"
               />
             </a>
           </div>
 
-          <!-- Desktop Navigation -->
-          <div class="hidden lg:block">
-            <div class="ml-6 xl:ml-10 flex items-baseline space-x-1 xl:space-x-2 group">
-              @for (item of navItems(); track item.path) {
-                <a
-                  [routerLink]="item.path"
-                  routerLinkActive="nav-active"
-                  ariaCurrentWhenActive="page"
-                  [routerLinkActiveOptions]="item.path === '/' ? { exact: true } : { exact: false }"
-                  class="nav-link text-sm xl:text-base text-gray-500"
-                >
-                  {{ item.label }}
-                </a>
-              }
-            </div>
+          <!-- Desktop Navigation Pills -->
+          <div class="hidden lg:flex items-center gap-1.5">
+            @for (item of navItems(); track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="nav-active"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="item.path === '/' ? { exact: true } : { exact: false }"
+                class="nav-link px-3.5 py-2 rounded-xl text-sm font-bold text-[#1E1E1E] border-2 border-transparent hover:bg-[#F0F0F0] transition"
+              >
+                {{ item.label }}
+              </a>
+            }
           </div>
 
           <!-- CTA Button (Desktop) -->
-          <div class="hidden lg:block">
-            <a routerLink="/dp-generator" class="btn btn-primary btn-md"> Genérer votre DP </a>
+          <div class="hidden lg:flex items-center gap-2.5">
+            <a
+              routerLink="/dp-generator"
+              class="px-4 py-2.5 rounded-xl border-2 border-[#1E1E1E] bg-[#FBBC04] hover:bg-[#FFD427] text-[#1E1E1E] text-sm font-bold inline-flex items-center gap-2 transition"
+            >
+              <span>Générer votre DP</span>
+              <span class="font-google-mono text-xs" aria-hidden="true">✦</span>
+            </a>
           </div>
 
           <!-- Mobile Menu Button -->
           <div class="lg:hidden">
             <button
+              type="button"
               (click)="toggleMobileMenu()"
-              class="nav-menu-toggle relative inline-flex items-center justify-center p-sm text-text hover:text-primary-dark hover:bg-background/50 transition-all duration-300 rounded-sm group"
+              class="nav-menu-toggle inline-flex items-center justify-center w-10 h-10 rounded-xl border-2 border-[#1E1E1E] bg-white hover:bg-[#FFE7A5] text-[#1E1E1E] transition cursor-pointer"
               [attr.aria-expanded]="isMobileMenuOpen()"
               aria-controls="mobile-menu"
               [attr.aria-label]="
-              isMobileMenuOpen() ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation'
+                isMobileMenuOpen() ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation'
               "
             >
-              <div class="relative w-6 h-6" aria-hidden="true">
-                <svg
-                  class="absolute inset-0 w-6 h-6 transition-all duration-300"
-                  [class.opacity-0]="isMobileMenuOpen()"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-                <svg
-                  class="absolute inset-0 w-6 h-6 transition-all duration-300"
-                  [class.opacity-0]="!isMobileMenuOpen()"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </div>
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                @if (!isMobileMenuOpen()) {
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                } @else {
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                }
+              </svg>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Mobile Navigation Menu — full-screen overlay (covers 100% of the viewport) -->
+      <!-- Mobile Navigation Overlay (DevFest Kivu 2026 Bento Style) -->
       @if (isReady() && isMobileMenuOpen()) {
-      <div
-        id="mobile-menu"
-        class="lg:hidden fixed inset-0 z-[100] bg-white flex flex-col h-[100dvh] w-full"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu de navigation"
-      >
-        <!-- Overlay Header with logo and close button -->
-        <div class="flex items-center justify-between h-16 px-4 sm:px-6 flex-shrink-0 bg-white">
-          <a routerLink="/" (click)="closeMobileMenu()" class="flex items-center space-x-3" aria-label="DevFest Kivu, retour à l'accueil">
-            <img
-              src="/assets/logo-1.png"
-              alt="DevFest Kivu Logo"
-              class="nav-logo"
-              width="600"
-              height="173"
-            />
-          </a>
-          <button
-            type="button"
-            (click)="closeMobileMenu()"
-            class="inline-flex items-center justify-center p-2 rounded-xl text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
-            aria-label="Fermer le menu"
-          >
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Links with animated arrow on hover and active -->
-        <nav class="flex-1 overflow-y-auto overscroll-contain px-4 py-5 space-y-2">
-          @for (item of navItems(); track item.path; let i = $index) {
+        <div
+          id="mobile-menu"
+          class="lg:hidden fixed inset-0 z-[100] bg-[#F0F0F0] kivu-subtle-pattern flex flex-col h-[100dvh] w-full"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu de navigation"
+        >
+          <div class="flex items-center justify-between h-[68px] px-4 sm:px-6 border-b-2 border-[#1E1E1E] bg-white shrink-0">
             <a
-              [routerLink]="item.path"
-              routerLinkActive="nav-active-mobile"
-              ariaCurrentWhenActive="page"
-              [routerLinkActiveOptions]="item.path === '/' ? { exact: true } : { exact: false }"
+              routerLink="/"
               (click)="closeMobileMenu()"
-              class="nav-mobile-link"
-              [style.animationDelay]="i * 35 + 'ms'"
+              class="flex items-center"
+              aria-label="DevFest Kivu, retour à l'accueil"
             >
-              <span>{{ item.label }}</span>
-              <svg
-                class="nav-arrow w-5 h-5 transition-transform duration-200"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
-              </svg>
+              <img
+                src="/assets/logo-devfest-kivu-2026.png"
+                alt="DevFest Kivu 2026"
+                class="h-10 w-auto object-contain block"
+                width="380"
+                height="110"
+              />
             </a>
-          }
-        </nav>
+            <button
+              type="button"
+              (click)="closeMobileMenu()"
+              class="inline-flex items-center justify-center w-10 h-10 rounded-xl border-2 border-[#1E1E1E] bg-white hover:bg-[#FFE7A5] text-[#1E1E1E] transition cursor-pointer"
+              aria-label="Fermer le menu"
+            >
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
 
-        <!-- Event Date Info & CTA -->
-        <div class="px-4 py-5 flex-shrink-0">
-          @if (eventConfig.status() !== 'loading' && eventConfig.getFormattedDateBadge()) {
-            <span class="block h-10 text-xs">{{ eventConfig.getFormattedDateBadge() }}</span>
-          } @else if (eventConfig.status() === 'loading') {
-          <div class="block h-10 bg-gray-100 mb-2 animate-pulse"></div>
-          }
-          <a
-            routerLink="/dp-generator"
-            (click)="closeMobileMenu()"
-            class="btn btn-primary btn-md w-full text-center block shadow-sm py-3 rounded-xl font-semibold"
-          >
-            Générer votre DP
-          </a>
+          <nav class="flex-1 overflow-y-auto overscroll-contain p-4 space-y-2.5">
+            @for (item of navItems(); track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="nav-active-mobile"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="item.path === '/' ? { exact: true } : { exact: false }"
+                (click)="closeMobileMenu()"
+                class="nav-mobile-link flex items-center justify-between px-4 py-3.5 rounded-2xl border-2 border-[#1E1E1E] bg-white text-[#1E1E1E] font-bold text-base transition"
+              >
+                <span>{{ item.label }}</span>
+                <span class="font-google-mono text-sm" aria-hidden="true">↗</span>
+              </a>
+            }
+          </nav>
+
+          <div class="p-4 border-t-2 border-[#1E1E1E] bg-white shrink-0 space-y-3">
+            @if (eventConfig.status() !== 'loading' && eventConfig.getFormattedDateBadge()) {
+              <span class="kivu-eyebrow-pill w-full justify-center">
+                {{ eventConfig.getFormattedDateBadge() }}
+              </span>
+            }
+            <a
+              routerLink="/dp-generator"
+              (click)="closeMobileMenu()"
+              class="w-full py-3.5 px-5 rounded-2xl border-2 border-[#1E1E1E] bg-[#FBBC04] text-[#1E1E1E] text-center font-bold block"
+            >
+              Générer votre DP ✦
+            </a>
+          </div>
         </div>
-      </div>
       }
     </nav>
   `,
-  styles: [
-    `
-      /* Navigation Links */
-      .nav-logo {
-        width: 150px;
-        height: 43px;
-        object-fit: contain;
-        padding: 3px 6px;
-        background: white;
-        border-radius: 3px;
-      }
-
-      .nav-link {
-        position: relative;
-        padding: var(--spacing-sm);
-        font-size: 0.875rem;
-        font-weight: 500;
-        text-decoration: none;
-        transition: all 0.3s ease-in-out;
-      }
-
-      .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: var(--spacing-sm);
-        width: 0;
-        height: 3px;
-        background-color: var(--kivu-secondary);
-        transition: width 0.2s ease;
-      }
-
-      .nav-link:hover {
-        color: var(--color-primary-dark, #d99500);
-      }
-
-      .nav-link:hover::after {
-        width: calc(100% - 2 * var(--spacing-sm));
-      }
-
-      .nav-link.nav-active {
-        color: var(--color-primary-dark, #d99500);
-        font-weight: 600;
-      }
-
-      .nav-link.nav-active::after {
-        width: calc(100% - 2 * var(--spacing-sm));
-      }
-
-      .nav-link:focus-visible {
-        outline: 2px solid #b45309;
-        outline-offset: 2px;
-        border-radius: 4px;
-      }
-
-      /* Mobile active state and link styles */
-      .nav-mobile-link {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1rem 0.75rem;
-        font-size: 1.125rem;
-        font-weight: 500;
-        color: #374151;
-        text-decoration: none;
-        transition: color 0.2s ease;
-        animation: slideInRight 0.2s ease both;
-        border-bottom: 1px solid #f3f4f6;
-      }
-
-      .nav-mobile-link .nav-arrow {
-        color: #9ca3af;
-        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
-      }
-
-      .nav-mobile-link:hover {
-        color: var(--color-primary-dark, #d99500);
-      }
-
-      .nav-mobile-link:hover .nav-arrow {
-        transform: translate(5px, -3px);
-        color: var(--color-primary-dark, #d99500);
-      }
-
-      .nav-mobile-link.nav-active-mobile {
-        color: var(--kivu-secondary) !important;
-        font-weight: 600 !important;
-        border-bottom: 2px solid var(--kivu-secondary);
-      }
-
-      .nav-mobile-link.nav-active-mobile .nav-arrow {
-        color: var(--kivu-secondary) !important;
-      }
-
-      .nav-mobile-link.nav-active-mobile:hover .nav-arrow {
-        transform: translate(5px, -3px);
-      }
-
-      @keyframes slideInRight {
-        from {
-          opacity: 0;
-          transform: translateX(-10px);
-        }
-        to {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-    `,
-  ],
+  styles: `
+    .nav-link.nav-active {
+      background-color: #ffe7a5;
+      border-color: #1e1e1e;
+    }
+    .nav-mobile-link.nav-active-mobile {
+      background-color: #ffe7a5;
+    }
+  `,
 })
 export class Navbar implements OnDestroy {
   private readonly document = inject(DOCUMENT);
@@ -297,7 +179,6 @@ export class Navbar implements OnDestroy {
   isMobileMenuOpen = signal(false);
   isScrolled = signal(false);
   private scrollHandler?: () => void;
-  /** Stays false during SSR and the hydration flash window; set true after first browser render. */
   isReady = signal(false);
 
   navItems = signal([

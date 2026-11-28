@@ -1,64 +1,88 @@
 import {
-  Component,
-  OnInit,
-  OnDestroy,
+  AfterViewInit,
   ChangeDetectorRef,
-  inject,
+  Component,
   ElementRef,
+  OnDestroy,
+  OnInit,
   ViewChild,
   computed,
   effect,
+  inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Profil } from './profil/profil';
 import { Generator } from './generator/generator';
+import { GdgLockup, KivuCrest, KivuDevfestLogo } from './brand/kivu-brand-marks';
 import html2canvas from 'html2canvas-pro';
+import confetti from 'canvas-confetti';
 import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 import { EventConfigService } from '../../services/event-config.service';
 import { RoleService } from '../../../../core/auth/services/role.service';
 import {
+  COLORWAY_LIST,
+  COLORWAY_PALETTE,
+  DpColorway,
+  DpTemplate,
+  DpTextureMode,
+  ParticipantRole,
+  ProfileFrameStyle,
   ROLE_LIST,
   ROLE_META,
-  ParticipantRole,
-  DpTemplate,
   ROLE_THEME,
+  resolveColorway,
 } from '../../models/participant-role.model';
 import { DpTemplateConfig } from '../../models/event.model';
 import { ShareService } from '../../services/share.service';
 
 @Component({
   selector: 'app-dp-generator',
-  imports: [CommonModule, FormsModule, Profil, Generator, ImageCropperComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    Profil,
+    Generator,
+    GdgLockup,
+    KivuCrest,
+    KivuDevfestLogo,
+    ImageCropperComponent,
+  ],
   templateUrl: './dp-generator.html',
 })
-export default class DpGenerator implements OnInit, OnDestroy {
+export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
   eventConfig = inject(EventConfigService);
   roleService = inject(RoleService);
   private shareService = inject(ShareService);
+  private cdr = inject(ChangeDetectorRef);
 
   readonly roles = ROLE_LIST;
   readonly roleTheme = ROLE_THEME;
   readonly roleMeta = ROLE_META;
+  readonly colorways = COLORWAY_LIST;
+  readonly colorwayPalette = COLORWAY_PALETTE;
+
   readonly maxNameLength = 50;
-  private uiTimer?: ReturnType<typeof setTimeout>;
+  readonly maxSubtitleLength = 42;
+  readonly maxQuoteLength = 72;
+
   isSharing = signal(false);
+  isExporting = signal(false);
+  isPreparingImage = signal(false);
+  isCropperOpen = signal(false);
+  imageBase64 = signal<string | undefined>(undefined);
+  tempCroppedImage = signal<string | null>(null);
   toast = signal<{ text: string; kind: 'success' | 'error' } | null>(null);
   private toastTimer?: ReturnType<typeof setTimeout>;
-  isPreparingImage = false;
 
-  private bodyScrollY = 0;
-  private bodyScrollLocked = false;
-
-  // Panneau de secours : partage natif bloqué (iOS) ou desktop sans partage de fichiers
   sharePanel = signal<{ file: File; canNative: boolean } | null>(null);
 
   private readonly roleIntro: Record<ParticipantRole, string> = {
     attendee: 'Je serai au',
     speaker: 'Je serai speaker au',
     organizer: "Je fais partie de l'équipe organisatrice du",
-    Facilitator: 'Je serai bénévole au',
+    Facilitator: 'Je serai facilitateur au',
   };
 
   get shareLink(): string {
@@ -66,221 +90,153 @@ export default class DpGenerator implements OnInit, OnDestroy {
   }
 
   shareMessage = computed(() => {
-    const hashtag = this.dpConfig()?.hashtag || `#DevFestKivu${this.eventConfig.year}`;
+    const hashtag =
+      this.dpConfig()?.hashtag || `#DevFestKivu${this.eventConfig.year} #GDGKivu`;
     return (
       `${this.roleIntro[this.effectiveRole()]} ${this.eventConfig.fullName} !\n` +
       `${this.eventConfig.getFormattedDateBadge()}\n` +
-      `Crée ton badge : ${this.shareLink}\n${hashtag}`
+      `Crée ton badge officiel : ${this.shareLink}\n${hashtag}`
     );
   });
 
   selectedRole = signal<ParticipantRole>('attendee');
   selectedTemplate = signal<DpTemplate>('classic');
+  colorway = signal<DpColorway>('offwhite');
+  textureMode = signal<DpTextureMode>('woven');
+  profileStyle = signal<ProfileFrameStyle>('classic');
+  previewCircleMask = signal<boolean>(false);
+
+  private cmsSynced = false;
 
   // Config DP lue depuis le document de l'édition (events/{editionId}.dpTemplate)
   dpConfig = computed<DpTemplateConfig | null>(
     () => this.eventConfig.eventDocument()?.dpTemplate ?? null,
   );
 
-  // Garde-fou : c'est CETTE valeur qui est envoyée au Generator
   effectiveRole = computed<ParticipantRole>(() =>
     this.roleService.isAdmin() ? this.selectedRole() : 'attendee',
   );
 
-  constructor(private cdr: ChangeDetectorRef) {
-    // Déconnexion / perte du rôle admin => retour à 'attendee'
+  activePalette = computed(() => COLORWAY_PALETTE[this.colorway()]);
+
+  constructor() {
     effect(() => {
       if (!this.roleService.isAdmin()) {
         this.selectedRole.set('attendee');
       }
     });
+
+    // Synchronise les valeurs par défaut configurées par l'admin une seule fois au chargement
+    effect(() => {
+      const cfg = this.dpConfig();
+      if (cfg && !this.cmsSynced) {
+        this.cmsSynced = true;
+        if (cfg.theme) {
+          this.colorway.set(resolveColorway(cfg.theme));
+        }
+        if (cfg.badgeLayout === 'bold' || cfg.badgeLayout === 'classic') {
+          this.selectedTemplate.set(cfg.badgeLayout);
+        }
+        if (
+          cfg.textureMode === 'woven' ||
+          cfg.textureMode === 'subtle' ||
+          cfg.textureMode === 'clean'
+        ) {
+          this.textureMode.set(cfg.textureMode);
+        }
+      }
+    });
   }
 
-  @ViewChild('desktopPreviewWrapper') desktopPreviewWrapper!: ElementRef<HTMLDivElement>;
+  @ViewChild('previewStageWrapper') previewStageWrapper!: ElementRef<HTMLDivElement>;
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('cropperDialog') cropperDialog?: ElementRef<HTMLDialogElement>;
 
-  desktopScale = 1;
+  previewScale = 0.5;
   private resizeObserver?: ResizeObserver;
 
   activeTab: 'profile' | 'dp' = 'dp';
-  uiState: 'initial' | 'imageVisible' | 'templateVisible' = 'initial';
+  uiState: 'initial' | 'imageVisible' | 'templateVisible' = 'templateVisible';
 
   fullName = '';
+  subtitle = '';
   quote = '';
   previewImage: string | ArrayBuffer | null = null;
   isDraggingOver = false;
 
-  // === Recadrage ===
-  showCropper = false;
-  imageBase64: string | undefined = undefined;
-  tempCroppedImage: string | null = null;
-
-  // Thèmes pour Photo de Profil
-  profileTheme: 'yellow' | 'blue' | 'green' | 'red' = 'yellow';
-  profileStyle: 'classic' | 'minimalist' = 'classic';
-
-  // Thèmes pour le Générateur de DP
-  generatorTheme: 'default' | 'white' = 'default';
-
-  // suggestions (fallback local si Firestore n'en fournit pas)
   suggestedQuotes = [
-    'Coder est ma passion.',
-    `${this.eventConfig.fullName}, j'arrive !`,
-    'Prêt à networker et innover.',
-    'Talk is cheap. Show me the code.',
-    'Building the future, one line at a time.',
+    'Ship fast. Build bold. Meet me at DevFest Kivu.',
+    'From Kivu to production.',
+    'Less hype, more shipped code.',
+    'Building in the Agentic Era — live from Bukavu.',
+    "Commit. Push. Connect. DevFest Kivu '26.",
+    'Code, coffee & community at Lake Kivu.',
+    "L'ère de l'IA se construit aussi à Bukavu.",
+    'Je viens pour coder, apprendre et connecter.',
   ];
   private quoteIndex = 0;
 
-  // === MOBILE UX ===
-  isMobile = false;
-  showOverlay = false;
-  showPreviewOverlay = false;
-  private checkIsMobileBound = this.checkIsMobile.bind(this);
-
-  isExporting = false;
-  mobileScale = 1;
+  availableQuotes = computed<string[]>(() => {
+    const fromCms = this.dpConfig()?.suggestedQuotes;
+    return fromCms?.length ? fromCms : this.suggestedQuotes;
+  });
 
   ngOnInit() {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.checkIsMobile();
-      window.addEventListener('resize', this.checkIsMobileBound);
-      this.preloadAssets([
-        'assets/dp-layout.png',
-        'assets/logo.png',
-        'assets/logo-1.png',
-        'assets/border.png',
-        'assets/arrow.png',
-      ]);
+      this.preloadAssets(['/assets/logo-devfest-kivu-2026.png', '/assets/back.png']);
     }
   }
 
   ngAfterViewInit() {
-    if (typeof window !== 'undefined' && this.desktopPreviewWrapper) {
-      this.setupDesktopObserver();
+    if (typeof window !== 'undefined' && this.previewStageWrapper) {
+      this.setupStageObserver();
     }
   }
 
   ngOnDestroy() {
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('resize', this.checkIsMobileBound);
-      this.restoreBodyScroll();
-    }
-    if (this.resizeObserver) {
-      this.resizeObserver.disconnect();
-    }
+    this.resizeObserver?.disconnect();
     clearTimeout(this.toastTimer);
-    clearTimeout(this.uiTimer);
   }
 
-  private setupDesktopObserver() {
+  private setupStageObserver() {
+    const updateScale = (width: number) => {
+      if (width > 0) {
+        this.previewScale = Math.min(1, width / 1080);
+        this.cdr.detectChanges();
+      }
+    };
+
+    updateScale(this.previewStageWrapper.nativeElement.clientWidth);
+
     this.resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (entry) {
-        const availableWidth = entry.contentRect.width;
-        this.desktopScale = Math.min(1, availableWidth / 1080);
-        this.cdr.detectChanges();
+        updateScale(entry.contentRect.width);
       }
     });
-    this.resizeObserver.observe(this.desktopPreviewWrapper.nativeElement);
-  }
-
-  private isMobileViewport(): boolean {
-    return typeof window !== 'undefined' && window.matchMedia('(max-width: 47.99rem)').matches;
-  }
-
-  private checkIsMobile() {
-    this.isMobile = this.isMobileViewport();
-
-    if (this.isMobile) {
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-      const availableWidth = Math.min(viewportWidth - 32, 420);
-      const maxCanvasHeight = Math.max(180, window.innerHeight * 0.38);
-      this.mobileScale = Math.min(availableWidth / 837, maxCanvasHeight / 837);
-    } else {
-      this.mobileScale = 1;
-      // Passage en mode large (rotation, redimensionnement) : on ferme l'overlay et on débloque le scroll
-      if (this.showOverlay || this.showPreviewOverlay) this.closeMobileOverlay();
-    }
-  }
-
-  private preventBodyScroll() {
-    if (this.bodyScrollLocked) return;
-
-    this.bodyScrollY = window.scrollY;
-
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${this.bodyScrollY}px`;
-    document.body.style.width = '100%';
-    document.body.style.overflow = 'hidden';
-
-    this.bodyScrollLocked = true;
-  }
-
-  private restoreBodyScroll() {
-    if (!this.bodyScrollLocked) return;
-
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.width = '';
-    document.body.style.overflow = '';
-
-    window.scrollTo(0, this.bodyScrollY);
-
-    this.bodyScrollLocked = false;
-  }
-
-  openMobileOverlay() {
-    this.showOverlay = true;
-    this.showPreviewOverlay = true;
-    this.preventBodyScroll();
-    this.cdr.detectChanges();
-  }
-
-  closeMobileOverlay() {
-    this.showOverlay = false;
-    this.showPreviewOverlay = false;
-    this.sharePanel.set(null);
-    if (this.previewImage) {
-      this.uiState = 'templateVisible';
-    } else {
-      this.uiState = 'initial';
-    }
-    this.restoreBodyScroll();
-  }
-
-  // Form helpers
-  get isFormReadyForUpload(): boolean {
-    if (this.activeTab === 'profile') return !!this.fullName.trim();
-    return !!this.fullName.trim() && !!this.quote.trim();
+    this.resizeObserver.observe(this.previewStageWrapper.nativeElement);
   }
 
   setActiveTab(tab: 'profile' | 'dp') {
     this.activeTab = tab;
     this.sharePanel.set(null);
-    if (this.previewImage) {
-      this.playEntrance();
-    } else {
-      clearTimeout(this.uiTimer);
-      this.uiState = 'initial';
-    }
   }
 
-  setProfileTheme(theme: 'yellow' | 'blue' | 'green' | 'red') {
-    this.profileTheme = theme;
+  setColorway(c: DpColorway) {
+    this.colorway.set(c);
   }
 
-  toggleProfileStyle() {
-    this.profileStyle = this.profileStyle === 'classic' ? 'minimalist' : 'classic';
+  setTextureMode(mode: DpTextureMode) {
+    this.textureMode.set(mode);
   }
 
-  setGeneratorTheme(theme: 'default' | 'white') {
-    this.generatorTheme = theme;
+  setProfileStyle(style: ProfileFrameStyle) {
+    this.profileStyle.set(style);
   }
 
-  // Rôle & template
-  onRoleChange(role: ParticipantRole) {
-    this.selectRole(role);
+  toggleCircleMask() {
+    this.previewCircleMask.update((v) => !v);
   }
 
   selectRole(role: ParticipantRole) {
@@ -294,9 +250,28 @@ export default class DpGenerator implements OnInit, OnDestroy {
     this.selectedTemplate.set(t);
   }
 
-  // Drag & Drop & File
+  suggestQuote() {
+    const list = this.availableQuotes();
+    this.quote = list[this.quoteIndex % list.length];
+    this.quoteIndex = (this.quoteIndex + 1) % list.length;
+  }
+
+  applyQuoteChip(q: string) {
+    this.quote = q;
+  }
+
+  clearPhoto(event?: Event) {
+    event?.stopPropagation();
+    this.previewImage = null;
+    this.sharePanel.set(null);
+  }
+
+  // === Drag & Drop & Upload (toujours débloqué !) ===
+  openFileInput() {
+    this.fileInput.nativeElement.click();
+  }
+
   onDragOver(event: DragEvent) {
-    if (!this.isFormReadyForUpload) return;
     event.preventDefault();
     this.isDraggingOver = true;
   }
@@ -307,13 +282,9 @@ export default class DpGenerator implements OnInit, OnDestroy {
   }
 
   onDrop(event: DragEvent) {
-    if (!this.isFormReadyForUpload) return;
-
     event.preventDefault();
     this.isDraggingOver = false;
-
     const file = event.dataTransfer?.files?.[0];
-
     if (file) {
       void this.openCropper(file);
     }
@@ -322,9 +293,7 @@ export default class DpGenerator implements OnInit, OnDestroy {
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-
     input.value = '';
-
     if (file) {
       void this.openCropper(file);
     }
@@ -332,19 +301,60 @@ export default class DpGenerator implements OnInit, OnDestroy {
 
   onImageCropped(event: ImageCroppedEvent) {
     if (event.base64) {
-      this.tempCroppedImage = event.base64;
+      this.tempCroppedImage.set(event.base64);
     }
   }
 
+  private openCropperModal(preparedBase64: string) {
+    this.isCropperOpen.set(true);
+    this.cdr.detectChanges();
+
+    const dialog = this.cropperDialog?.nativeElement;
+    if (dialog && !dialog.open) {
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute('open', '');
+      }
+    }
+
+    // Wait one animation frame after <dialog> enters the top layer so ngx-image-cropper
+    // measures real non-zero container dimensions on mobile browsers & simulators.
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        this.imageBase64.set(preparedBase64);
+        this.cdr.detectChanges();
+      });
+    } else {
+      this.imageBase64.set(preparedBase64);
+    }
+  }
+
+  private closeCropperModal() {
+    this.isCropperOpen.set(false);
+    const dialog = this.cropperDialog?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+  }
+
+  onCropperDialogClose() {
+    if (this.cropperDialog?.nativeElement) {
+      this.cropperDialog.nativeElement.returnValue = '';
+    }
+    this.isCropperOpen.set(false);
+    this.imageBase64.set(undefined);
+    this.tempCroppedImage.set(null);
+  }
+
   imageCropperCancelled() {
-    this.showCropper = false;
-    this.imageBase64 = undefined;
-    this.tempCroppedImage = null;
+    this.closeCropperModal();
+    this.imageBase64.set(undefined);
+    this.tempCroppedImage.set(null);
   }
 
   onCropperLoadFailed() {
     this.imageCropperCancelled();
-
     this.showToast(
       'Impossible de lire cette image. Essayez un fichier JPG, PNG ou WEBP.',
       'error',
@@ -353,54 +363,83 @@ export default class DpGenerator implements OnInit, OnDestroy {
   }
 
   confirmCrop() {
-    if (!this.tempCroppedImage || this.isPreparingImage) return;
+    const cropped = this.tempCroppedImage();
+    if (!cropped || this.isPreparingImage()) return;
+    this.previewImage = cropped;
+    this.closeCropperModal();
+    this.imageBase64.set(undefined);
+    this.tempCroppedImage.set(null);
+    this.cdr.detectChanges();
+    this.showToast('Photo appliquée à votre badge !', 'success', 2400);
 
-    this.previewImage = this.tempCroppedImage;
-
-    this.showCropper = false;
-    this.imageBase64 = undefined;
-    this.tempCroppedImage = null;
-
-    this.playEntrance();
-
-    this.checkIsMobile();
-
-    if (this.isMobile) {
-      this.openMobileOverlay();
+    // Sur mobile, l'aperçu est placé en bas : on y scrolle en douceur après validation
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      setTimeout(() => {
+        this.previewStageWrapper?.nativeElement?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, 120);
     }
   }
 
-  suggestQuote() {
-    const fromConfig = this.dpConfig()?.suggestedQuotes;
-    const list = fromConfig?.length ? fromConfig : this.suggestedQuotes;
-    this.quote = list[this.quoteIndex % list.length];
-    this.quoteIndex = (this.quoteIndex + 1) % list.length;
+  // === Capture HD 1080x1080 / 2160x2160 & Partage ===
+  private rewriteCloneSvgIds(clone: HTMLElement) {
+    const suffix = `-exp-${Date.now()}`;
+    const idMap = new Map<string, string>();
+
+    clone.querySelectorAll('svg [id]').forEach((node) => {
+      const oldId = node.getAttribute('id');
+      if (oldId) {
+        const newId = `${oldId}${suffix}`;
+        idMap.set(oldId, newId);
+        node.setAttribute('id', newId);
+      }
+    });
+
+    if (!idMap.size) return;
+
+    clone.querySelectorAll('svg *').forEach((node) => {
+      for (const attr of ['fill', 'stroke', 'mask', 'clip-path', 'filter']) {
+        const val = node.getAttribute(attr);
+        if (val && val.includes('url(#')) {
+          let updated = val;
+          idMap.forEach((newId, oldId) => {
+            updated = updated.replace(`url(#${oldId})`, `url(#${newId})`);
+          });
+          node.setAttribute(attr, updated);
+        }
+      }
+    });
   }
 
-  // Capture & Download
-  /** Rend la zone en PNG (clone hors écran + html2canvas-pro). null si échec. */
   private async renderToBlob(elementId: string): Promise<Blob | null> {
-    this.ensureTemplateVisible();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      try {
+        await document.fonts.ready;
+      } catch {
+        // ignore font loading timeout
+      }
+    }
 
-    const el =
-      document.getElementById(elementId) ||
-      (document.querySelector(`[data-capture-zone="${elementId}"]`) as HTMLElement | null);
-
+    const el = document.getElementById(elementId);
     if (!el) {
-      console.error(`Élément ${elementId} introuvable`);
       this.showToast('Impossible de trouver la zone à capturer.', 'error', 5000);
       return null;
     }
 
     const clone = el.cloneNode(true) as HTMLElement;
-    clone.style.position = 'absolute';
+    clone.style.position = 'fixed';
     clone.style.top = '0';
     clone.style.left = '-9999px';
+    clone.style.width = '1080px';
+    clone.style.height = '1080px';
+    clone.style.transform = 'none';
+    clone.style.borderRadius = '0';
     clone.style.zIndex = '-10';
-    clone.classList.add('dp-capture-clone');
 
-    // Les box-shadow Tailwind sont mal rendues par html2canvas sur mobile (peintes par-dessus
-    // l'élément) : on les retire de la COPIE exportée, l'aperçu à l'écran n'est pas touché.
+    this.rewriteCloneSvgIds(clone);
+
     [clone, ...Array.from(clone.querySelectorAll<HTMLElement>('*'))].forEach((node) =>
       node.style?.setProperty('box-shadow', 'none', 'important'),
     );
@@ -410,14 +449,14 @@ export default class DpGenerator implements OnInit, OnDestroy {
     });
 
     document.body.appendChild(clone);
-    this.isExporting = true;
+    this.isExporting.set(true);
 
     const render = async (scale: number): Promise<Blob | null> => {
       const canvas = await html2canvas(clone, {
         backgroundColor: null,
         useCORS: true,
-        width: clone.offsetWidth || undefined,
-        height: clone.offsetHeight || undefined,
+        width: 1080,
+        height: 1080,
         scale,
       });
       return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -426,42 +465,58 @@ export default class DpGenerator implements OnInit, OnDestroy {
     try {
       let blob: Blob | null = null;
       try {
-        blob = await render(2); // qualité nominale (1674 px)
+        blob = await render(2); // 2160x2160 Ultra-HD Retina
       } catch (e) {
-        console.warn('Export x2 impossible, nouvel essai en x1', e);
+        console.warn('Export Retina x2 indisponible, repli en 1080p x1', e);
       }
-      return blob ?? (await render(1)); // téléphone limité en mémoire
+      return blob ?? (await render(1));
     } catch (e) {
-      console.error('Erreur lors de html2canvas/capture:', e);
+      console.error('Erreur lors de la capture PNG :', e);
       this.showToast('Export impossible sur cet appareil. Réessayez.', 'error', 5000);
       return null;
     } finally {
-      this.isExporting = false;
+      this.isExporting.set(false);
       if (clone.parentNode) document.body.removeChild(clone);
     }
   }
 
   private toSafeName(baseName: string): string {
-    return `${baseName.replace(/\s+/g, '_')}.png`;
+    return `${baseName.trim().replace(/\s+/g, '_')}.png`;
+  }
+
+  private celebrateDownload() {
+    if (
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      try {
+        confetti({
+          particleCount: 55,
+          spread: 68,
+          origin: { y: 0.72 },
+          colors: ['#4285F4', '#EA4335', '#FBBC04', '#34A853'],
+        });
+      } catch {
+        // ignore confetti error
+      }
+    }
   }
 
   private downloadBlob(blob: Blob, safeName: string) {
     const url = URL.createObjectURL(blob);
-
     const a = document.createElement('a');
-
     a.href = url;
     a.download = safeName;
     a.style.display = 'none';
-
     document.body.appendChild(a);
 
     try {
       if ('download' in HTMLAnchorElement.prototype) {
         a.click();
+        this.celebrateDownload();
+        this.showToast('Badge HD téléchargé avec succès !', 'success', 3200);
       } else {
         const opened = window.open(url, '_blank');
-
         if (!opened) {
           this.showToast(
             'Téléchargement non pris en charge. Ouvrez l’image et enregistrez-la manuellement.',
@@ -472,7 +527,6 @@ export default class DpGenerator implements OnInit, OnDestroy {
       }
     } catch (error) {
       console.error('Erreur de téléchargement :', error);
-
       this.showToast('Impossible de télécharger cette image sur ce navigateur.', 'error', 5000);
     } finally {
       setTimeout(() => {
@@ -482,38 +536,30 @@ export default class DpGenerator implements OnInit, OnDestroy {
     }
   }
 
-  private async captureElement(elementId: string, fileName: string) {
+  async captureCurrentVisual() {
+    if (this.isExporting()) return;
+    const isProfile = this.activeTab === 'profile';
+    const elementId = isProfile ? 'dp-capture-zone-profile' : 'dp-capture-zone-generator';
+    const baseName = isProfile
+      ? `${this.fullName || 'avatar'}-devfest-kivu-2026`
+      : `${this.fullName || 'badge'}-devfest-kivu-2026`;
+
     const blob = await this.renderToBlob(elementId);
-    if (blob) this.downloadBlob(blob, this.toSafeName(fileName));
-  }
-
-  private scrollToPreview() {
-    const elementId =
-      this.activeTab === 'profile' ? 'dp-capture-zone-profile' : 'dp-capture-zone-generator';
-    const element = document.getElementById(elementId);
-    element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  async captureProfileDP() {
-    await this.captureElement('dp-capture-zone-profile', `${this.fullName || 'ma-photo'}-profil`);
-    this.scrollToPreview();
-  }
-
-  async captureGeneratorDP() {
-    await this.captureElement('dp-capture-zone-generator', `${this.fullName || 'mon-dp'}-devfest`);
-    this.scrollToPreview();
+    if (blob) {
+      this.downloadBlob(blob, this.toSafeName(baseName));
+    }
   }
 
   async shareCurrentDP() {
-    if (this.isSharing()) return;
+    if (this.isSharing() || this.isExporting()) return;
     this.isSharing.set(true);
     this.sharePanel.set(null);
     try {
       const isProfile = this.activeTab === 'profile';
       const elementId = isProfile ? 'dp-capture-zone-profile' : 'dp-capture-zone-generator';
       const baseName = isProfile
-        ? `${this.fullName || 'ma-photo'}-profil`
-        : `${this.fullName || 'mon-dp'}-devfest`;
+        ? `${this.fullName || 'avatar'}-devfest-kivu-2026`
+        : `${this.fullName || 'badge'}-devfest-kivu-2026`;
 
       const blob = await this.renderToBlob(elementId);
       if (!blob) return;
@@ -521,17 +567,15 @@ export default class DpGenerator implements OnInit, OnDestroy {
       const file = new File([blob], this.toSafeName(baseName), { type: 'image/png' });
 
       if (this.shareService.canShareFiles(file)) {
-        // Mobile (et desktop compatible) : feuille de partage native avec l'image attachée
         const done = await this.shareService.shareFile(
           file,
           this.eventConfig.fullName,
           this.shareMessage(),
         );
-        if (!done) this.sharePanel.set({ file, canNative: true }); // bloqué (iOS) → 2e tap
+        if (!done) this.sharePanel.set({ file, canNative: true });
         return;
       }
 
-      // Desktop sans partage de fichiers : on télécharge l'image et on propose de copier le message
       this.downloadBlob(blob, file.name);
       this.sharePanel.set({ file, canNative: false });
     } finally {
@@ -570,37 +614,31 @@ export default class DpGenerator implements OnInit, OnDestroy {
     this.toastTimer = setTimeout(() => this.toast.set(null), duration);
   }
 
-  // Preload assets (best-effort)
   private preloadAssets(paths: string[]) {
     paths.forEach((p) => {
       try {
         const img = new Image();
         img.src = p;
-        img.decoding = 'async' as any;
-      } catch (e) {
+        img.decoding = 'async';
+      } catch {
         // ignore
       }
     });
   }
 
   private async prepareImageForCropper(file: File): Promise<string> {
-    const MAX_DIM = 1600;
-
+    const MAX_DIM = 1800;
     const canvas = document.createElement('canvas');
-
     let bitmap: ImageBitmap | null = null;
     let objectUrl: string | null = null;
     let source: CanvasImageSource | null = null;
-
     let sourceWidth = 0;
     let sourceHeight = 0;
 
     try {
-      // Décodage prioritaire
       if (typeof createImageBitmap === 'function') {
         try {
           bitmap = await createImageBitmap(file);
-
           source = bitmap;
           sourceWidth = bitmap.width;
           sourceHeight = bitmap.height;
@@ -609,19 +647,14 @@ export default class DpGenerator implements OnInit, OnDestroy {
         }
       }
 
-      // Compatibilité avec les anciens navigateurs
       if (!source) {
         objectUrl = URL.createObjectURL(file);
-
         const image = await new Promise<HTMLImageElement>((resolve, reject) => {
           const img = new Image();
-
           img.onload = () => resolve(img);
           img.onerror = () => reject(new Error('Image illisible'));
-
           img.src = objectUrl!;
         });
-
         source = image;
         sourceWidth = image.naturalWidth;
         sourceHeight = image.naturalHeight;
@@ -632,7 +665,6 @@ export default class DpGenerator implements OnInit, OnDestroy {
       }
 
       const ratio = Math.min(1, MAX_DIM / Math.max(sourceWidth, sourceHeight));
-
       const width = Math.max(1, Math.round(sourceWidth * ratio));
       const height = Math.max(1, Math.round(sourceHeight * ratio));
 
@@ -640,94 +672,45 @@ export default class DpGenerator implements OnInit, OnDestroy {
       canvas.height = height;
 
       const ctx = canvas.getContext('2d', { alpha: false });
-
       if (!ctx) {
         throw new Error('Canvas 2D indisponible');
       }
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
-
       ctx.drawImage(source, 0, 0, width, height);
 
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob(
-          (result) => {
-            if (result) {
-              resolve(result);
-            } else {
-              reject(new Error('Conversion JPEG impossible'));
-            }
-          },
+          (result) => (result ? resolve(result) : reject(new Error('Conversion JPEG impossible'))),
           'image/jpeg',
-          0.82,
+          0.88,
         );
       });
 
       return await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
-
-        reader.onload = () => {
-          if (typeof reader.result === 'string') {
-            resolve(reader.result);
-          } else {
-            reject(new Error('Lecture de l’image impossible'));
-          }
-        };
-
+        reader.onload = () =>
+          typeof reader.result === 'string'
+            ? resolve(reader.result)
+            : reject(new Error('Lecture de l’image impossible'));
         reader.onerror = () => reject(new Error('Erreur FileReader'));
-
         reader.readAsDataURL(blob);
       });
     } finally {
       bitmap?.close();
-
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
-      }
-
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       canvas.width = 0;
       canvas.height = 0;
     }
   }
-  /** Rejoue l'animation d'entrée du visuel (imageVisible → templateVisible). */
-  private playEntrance(delay = 50) {
-    clearTimeout(this.uiTimer);
-    this.uiState = 'imageVisible';
-    this.cdr.detectChanges();
-
-    requestAnimationFrame(() => {
-      this.uiTimer = setTimeout(() => {
-        this.uiState = 'templateVisible';
-        this.cdr.detectChanges();
-      }, delay);
-    });
-  }
-
-  /** Garantit que le visuel est complet avant la capture. */
-  private ensureTemplateVisible() {
-    if (this.previewImage && this.uiState !== 'templateVisible') {
-      this.uiState = 'templateVisible';
-      this.cdr.detectChanges();
-    }
-  }
-
-  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-
-  openFileInput() {
-    if (!this.isFormReadyForUpload) return;
-    this.fileInput.nativeElement.click();
-  }
 
   async openCropper(file: File) {
-    if (this.isPreparingImage) return;
+    if (this.isPreparingImage()) return;
 
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-
     const allowedExtensions = /\.(jpe?g|png|webp)$/i;
-
     const type = file.type.toLowerCase();
-
     const validType =
       allowedTypes.includes(type) ||
       ((!type || type === 'application/octet-stream') && allowedExtensions.test(file.name));
@@ -738,7 +721,6 @@ export default class DpGenerator implements OnInit, OnDestroy {
     }
 
     const MAX_MB = 25;
-
     if (!file.size) {
       this.showToast('Ce fichier est vide ou illisible.', 'error');
       return;
@@ -753,27 +735,24 @@ export default class DpGenerator implements OnInit, OnDestroy {
       return;
     }
 
-    this.isPreparingImage = true;
-    this.showCropper = false;
-    this.tempCroppedImage = null;
+    this.isPreparingImage.set(true);
+    this.tempCroppedImage.set(null);
+    this.imageBase64.set(undefined);
 
     try {
-      this.imageBase64 = await this.prepareImageForCropper(file);
-
-      this.showCropper = true;
+      const prepared = await this.prepareImageForCropper(file);
+      this.isPreparingImage.set(false);
+      this.openCropperModal(prepared);
     } catch (error) {
       console.error('Erreur de préparation de l’image :', error);
-
-      this.imageBase64 = undefined;
-      this.showCropper = false;
-
+      this.isPreparingImage.set(false);
+      this.imageBase64.set(undefined);
       this.showToast(
-        'Cette image ne peut pas être ouverte sur cet appareil. Essayez une autre photo au format JPG, PNG ou WEBP.',
+        'Cette image ne peut pas être ouverte sur cet appareil. Essayez une autre photo JPG, PNG ou WEBP.',
         'error',
         6000,
       );
     } finally {
-      this.isPreparingImage = false;
       this.cdr.detectChanges();
     }
   }

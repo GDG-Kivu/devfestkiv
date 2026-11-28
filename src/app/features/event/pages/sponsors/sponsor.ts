@@ -26,217 +26,54 @@ interface SponsorData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterLink],
   template: `
-    <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-yellow-50/30">
-      <!-- Hero Section -->
-      <section class="relative py-20 px-4 overflow-hidden">
-        <!-- Background Elements -->
-        <div class="absolute inset-0">
-          <div
-            class="absolute top-20 left-10 w-72 h-72 bg-yellow-400/10 rounded-full blur-3xl"
-          ></div>
-          <div
-            class="absolute bottom-20 right-10 w-96 h-96 bg-orange-400/10 rounded-full blur-3xl"
-          ></div>
-        </div>
-
-        <div class="max-w-7xl mx-auto relative z-10">
-          <div class="text-center mb-16">
-            <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-6">
-              Nos
-              <span
-                class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-500 to-orange-500"
-                >Partenaires</span
-              >
+    <div class="min-h-screen bg-[#F0F0F0] kivu-subtle-pattern pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12 space-y-10">
+        <!-- Bento Hero Section -->
+        <header class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-6 sm:p-8 md:p-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div class="space-y-3">
+            <span class="kivu-eyebrow-pill">PARTENAIRES &amp; SPONSORS • {{ eventConfig.year }}</span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1E1E1E] tracking-tight leading-[1.05]">
+              Nos <span class="text-[#174EA6]">Partenaires</span><span class="text-[#EA4335]">.</span>
             </h1>
-
-            <p class="text-xl md:text-2xl text-gray-600 max-w-4xl mx-auto leading-relaxed mb-8">
-              Les organisations visionnaires qui rendent {{ eventConfig.fullName }} possible.
-              Ensemble, nous construisons l'avenir de la technologie en Afrique.
+            <p class="text-sm sm:text-base text-[#4E5965] max-w-[38rem] leading-relaxed">
+              Les organisations visionnaires qui rendent {{ eventConfig.fullName }} possible et
+              propulsent l'écosystème numérique au Kivu.
             </p>
-
-            <a routerLink="/contact" class="btn btn-primary">
-              <span>Devenir Partenaire</span>
-              <svg
-                class="w-5 h-5 ml-2 inline-block"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17 8l4 4m0 0l-4 4m4-4H3"
-                ></path>
-              </svg>
-            </a>
           </div>
 
-          <!-- Quick Preview Cards if sponsors exist -->
-          @if (sponsors().length > 0) {
-            <div class="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-              <div
-                class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg"
-              >
-                <div class="flex items-center gap-3 mb-4">
-                  <h3 class="text-lg font-semibold text-gray-900">Partenaire Principal</h3>
-                </div>
-                <div class="flex items-center flex-wrap gap-3">
-                  @for (s of mainSponsors(); track s.id || s.name) {
-                    <div
-                      class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden border-2 border-yellow-200 shadow-sm flex items-center justify-center bg-white flex-shrink-0"
-                    >
-                      <a
-                        [href]="s.link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="w-full h-full flex items-center justify-center"
-                      >
-                        <img
-                          [src]="s.image"
-                          [alt]="s.name"
-                          class="max-w-full max-h-full object-contain"
-                        />
-                      </a>
-                    </div>
-                  }
-                </div>
-              </div>
+          <a routerLink="/contact" class="btn btn-primary shrink-0 self-start lg:self-auto gap-2">
+            <span>Devenir Partenaire</span>
+            <span class="font-google-mono" aria-hidden="true">↗</span>
+          </a>
+        </header>
 
-              <div
-                class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-lg"
-              >
-                <div class="flex items-center gap-3 mb-4">
-                  <h3 class="text-lg font-semibold text-gray-900">Autres Partenaires</h3>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  @for (p of otherSponsors(); track p.id || p.name) {
-                    <div
-                      class="w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden border-2 border-gray-200 shadow-sm flex items-center justify-center bg-white flex-shrink-0"
-                    >
-                      <a
-                        [href]="p.link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="w-full h-full flex items-center justify-center"
-                      >
-                        <img
-                          [src]="p.image"
-                          [alt]="p.name"
-                          class="max-w-full max-h-full object-contain"
-                        />
-                      </a>
-                    </div>
-                  }
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-
-      <!-- Loading State -->
-      @if (isLoading()) {
-        <div class="text-center py-16 text-gray-500">Chargement des partenaires...</div>
-      }
-
-      <!-- Main Sponsor Showcase (if available) -->
-      @else if (mainSponsors().length > 0) {
-        <section class="py-20 px-4">
-          <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-16">
-              <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                Partenaire Principal
-              </h2>
-              <div class="w-24 h-1 bg-yellow-500 mx-auto rounded-full"></div>
-            </div>
-
-            @for (sponsor of mainSponsors(); track sponsor.id || sponsor.name) {
-              <div
-                class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden mb-5"
-              >
-                <!-- Header -->
-                <div class="bg-gray-50 border-b border-gray-200 p-8">
-                  <div class="flex flex-col md:flex-row items-center gap-6">
-                    <!-- Image Sponsor -->
-                    <div class="flex-shrink-0">
-                      <div
-                        class="w-20 h-20 rounded-xl bg-white border-2 border-gray-200 flex items-center justify-center overflow-hidden"
-                      >
-                        <a
-                          [href]="sponsor.link"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="w-full h-full flex items-center justify-center"
-                        >
-                          <img
-                            [src]="sponsor.image"
-                            [alt]="sponsor.name"
-                            class="max-w-full max-h-full object-contain"
-                          />
-                        </a>
-                      </div>
-                    </div>
-
-                    <!-- Sponsor Info -->
-                    <div class="text-center md:text-left">
-                      <h3 class="text-2xl font-bold text-gray-900 mb-1">{{ sponsor.name }}</h3>
-                      <p class="text-yellow-600 font-semibold text-lg">{{ sponsor.role }}</p>
-                      <div class="flex items-center justify-center md:justify-start gap-2 mt-2">
-                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                        <span class="text-sm text-gray-600"
-                          >Partenaire Actif • {{ eventConfig.fullName }}</span
-                        >
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Content -->
-                <div class="p-8 md:p-10">
-                  <div class="max-w-3xl mx-auto">
-                    @if (sponsor.quote) {
-                      <blockquote
-                        class="text-lg md:text-xl text-gray-700 leading-relaxed text-center italic mb-6"
-                      >
-                        "{{ sponsor.quote }}"
-                      </blockquote>
-                    }
-                  </div>
-                </div>
-              </div>
-            }
+        <!-- Loading State -->
+        @if (isLoading()) {
+          <div class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-16 text-center font-google-mono text-sm text-[#4E5965]">
+            Chargement des partenaires...
           </div>
-        </section>
-      }
+        } @else if (sponsors().length === 0) {
+          <div class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-14 text-center space-y-3">
+            <p class="text-lg font-bold text-[#1E1E1E]">Les partenaires seront annoncés prochainement.</p>
+            <p class="text-sm text-[#4E5965]">Contactez notre équipe pour associer votre organisation à cette édition.</p>
+          </div>
+        } @else {
+          <!-- Main Sponsors Showcase -->
+          @if (mainSponsors().length > 0) {
+            <section class="space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="kivu-eyebrow-pill">PARTENAIRES PRINCIPAUX</span>
+              </div>
 
-      <!-- Partners Grid (if available) -->
-      @if (otherSponsors().length > 0) {
-        <section class="py-20 px-4 bg-gray-50">
-          <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-16">
-              <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Nos Partenaires</h2>
-              <p class="text-xl text-gray-600 max-w-2xl mx-auto">
-                Découvrez les organisations qui nous accompagnent dans cette aventure technologique
-              </p>
-              <div
-                class="w-24 h-1 bg-gradient-to-r from-yellow-500 to-orange-500 mx-auto rounded-full mt-6"
-              ></div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              @for (sponsor of otherSponsors(); track sponsor.id || sponsor.name) {
-                <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
-                  <!-- Logo Container -->
-                  <div class="flex justify-center mb-6">
-                    <div
-                      class="w-24 h-24 rounded-2xl bg-gray-50 flex items-center justify-center border border-gray-200 overflow-hidden"
-                    >
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @for (sponsor of mainSponsors(); track sponsor.id || sponsor.name) {
+                  <article class="bg-white rounded-[28px] border-2 border-[#1E1E1E] overflow-hidden flex flex-col">
+                    <div class="bg-[#FFE7A5] border-b-2 border-[#1E1E1E] p-6 flex items-center gap-5">
                       <a
-                        [href]="sponsor.link"
+                        [href]="sponsor.link || null"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="w-full h-full flex items-center justify-center"
+                        class="w-20 h-20 rounded-2xl bg-white border-2 border-[#1E1E1E] p-2 flex items-center justify-center shrink-0 overflow-hidden"
                       >
                         <img
                           [src]="sponsor.image"
@@ -244,60 +81,96 @@ interface SponsorData {
                           class="max-w-full max-h-full object-contain"
                         />
                       </a>
-                    </div>
-                  </div>
 
-                  <!-- Content -->
-                  <div class="text-center">
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">
+                      <div class="min-w-0">
+                        <span class="font-google-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white border border-[#1E1E1E] text-[#1E1E1E]">
+                          {{ sponsor.role }}
+                        </span>
+                        <h2 class="text-2xl font-bold text-[#1E1E1E] mt-1.5 truncate">
+                          {{ sponsor.name }}
+                        </h2>
+                      </div>
+                    </div>
+
+                    @if (sponsor.quote) {
+                      <div class="p-6 flex-1 flex items-center">
+                        <p class="text-sm sm:text-base text-[#4E5965] leading-relaxed">
+                          “{{ sponsor.quote.trim() }}”
+                        </p>
+                      </div>
+                    }
+                  </article>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Other Partners Grid -->
+          @if (otherSponsors().length > 0) {
+            <section class="space-y-5">
+              <div class="flex items-center gap-3">
+                <span class="kivu-eyebrow-pill" style="background-color: #c3ecf6">
+                  PARTENAIRES MÉDIAS &amp; COMMUNAUTÉ
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @for (sponsor of otherSponsors(); track sponsor.id || sponsor.name) {
+                  <article class="bg-white rounded-[24px] border-2 border-[#1E1E1E] p-6 flex flex-col items-center text-center">
+                    <a
+                      [href]="sponsor.link || null"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="w-24 h-24 rounded-2xl bg-[#F8F9FA] border-2 border-[#1E1E1E] p-3 flex items-center justify-center mb-4 overflow-hidden"
+                    >
+                      <img
+                        [src]="sponsor.image"
+                        [alt]="sponsor.name"
+                        class="max-w-full max-h-full object-contain"
+                      />
+                    </a>
+
+                    <span class="font-google-mono text-[11px] font-bold px-3 py-0.5 rounded-full border border-[#1E1E1E] bg-[#CCF6C5] text-[#1E1E1E] mb-2">
+                      {{ sponsor.role }}
+                    </span>
+
+                    <h3 class="text-xl font-bold text-[#1E1E1E] mb-2">
                       {{ sponsor.name }}
                     </h3>
-                    <p
-                      class="text-sm font-medium text-yellow-600 mb-4 px-3 py-1 bg-yellow-50 rounded-full inline-block"
-                    >
-                      {{ sponsor.role }}
-                    </p>
+
                     @if (sponsor.quote) {
-                      <p class="text-gray-600 text-sm leading-relaxed">
+                      <p class="text-sm text-[#4E5965] leading-relaxed">
                         {{ sponsor.quote }}
                       </p>
                     }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        </section>
-      }
-
-      <!-- Empty state if 0 sponsors published -->
-      @if (!isLoading() && sponsors().length === 0) {
-        <div class="text-center py-16">
-          <p class="text-lg text-gray-500">Les partenaires seront annoncés prochainement.</p>
-        </div>
-      }
-
-      <!-- Call to Action -->
-      <section class="py-20 px-4">
-        <div class="max-w-4xl mx-auto">
-          <div class="p-12 md:p-16 text-center relative overflow-hidden">
-            <div class="relative z-10">
-              <h3 class="text-3xl md:text-4xl font-bold mb-6">Prêt à nous rejoindre ?</h3>
-              <p class="text-xl opacity-90 mb-8 max-w-2xl mx-auto leading-relaxed">
-                Votre organisation souhaite s'associer à {{ eventConfig.fullName }} ? Contactez
-                notre équipe pour découvrir les opportunités de partenariat.
-              </p>
-
-              <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <a routerLink="/contact" class="btn btn-primary"> Contactez-nous </a>
+                  </article>
+                }
               </div>
-            </div>
+            </section>
+          }
+        }
+
+        <!-- Obsidienne Kivu CTA Banner -->
+        <section class="rounded-[28px] border-2 border-[#1E1E1E] bg-[#141414] text-white p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="font-google-mono text-xs font-bold uppercase tracking-widest text-[#FBBC04]">
+              COLLABORATION • DEVFEST KIVU {{ eventConfig.year }}
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold">Prêt à soutenir l'innovation au Kivu ?</h2>
+            <p class="text-sm sm:text-base text-[#B5BAC1] leading-relaxed">
+              Associez votre marque à plus de 900 développeurs, étudiants et bâtisseurs réunis
+              autour des technologies Google et de l'IA.
+            </p>
           </div>
-        </div>
-      </section>
+
+          <a routerLink="/contact" class="btn btn-primary shrink-0 gap-2">
+            <span>Contactez-nous</span>
+            <span class="font-google-mono" aria-hidden="true">↗</span>
+          </a>
+        </section>
+      </div>
     </div>
   `,
-  styles: ``,
 })
 export default class Sponsor implements OnInit {
   eventConfig = inject(EventConfigService);
@@ -344,12 +217,30 @@ export default class Sponsor implements OnInit {
               })),
             );
           } else {
-            this.sponsors.set([]);
+            this.sponsors.set(
+              (this.eventConfig.supports || []).map((s, idx) => ({
+                id: String(idx),
+                name: s.name,
+                role: s.role,
+                quote: s.quote || '',
+                image: s.logo,
+                link: s.link || '',
+              })),
+            );
           }
           this.isLoading.set(false);
         },
         error: () => {
-          this.sponsors.set([]);
+          this.sponsors.set(
+            (this.eventConfig.supports || []).map((s, idx) => ({
+              id: String(idx),
+              name: s.name,
+              role: s.role,
+              quote: s.quote || '',
+              image: s.logo,
+              link: s.link || '',
+            })),
+          );
           this.isLoading.set(false);
         },
       });

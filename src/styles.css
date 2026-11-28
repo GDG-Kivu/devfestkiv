@@ -1,9 +1,120 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'tailwindcss';
 
+/* Official Google Sans & Google Sans Mono local font-face declarations */
+@font-face {
+  font-family: 'Google Sans';
+  src: local('Google Sans Regular'), local('Google Sans'), url('/font/GoogleSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: local('Google Sans Italic'), url('/font/GoogleSans-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: local('Google Sans Medium'), url('/font/GoogleSansText-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: local('Google Sans Bold'), url('/font/GoogleSansText-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Mono';
+  src: local('Google Sans Mono Regular'), local('Google Sans Mono'), url('/font/GoogleSansMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Mono';
+  src: local('Google Sans Mono Medium'), url('/font/GoogleSansMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Mono';
+  src: local('Google Sans Mono SemiBold'), url('/font/GoogleSansMono-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans Mono';
+  src: local('Google Sans Mono Bold'), url('/font/GoogleSansMono-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Local Google Sans font fallback (if font files are provided in /public/font/) */
 html, body, button, input, select, textarea {
   font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.font-google-mono {
+  font-family: 'Google Sans Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Native <dialog> scroll containment & top-layer reset */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.kivu-cropper-dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100vw - 1.5rem), 40rem);
+  max-width: calc(100vw - 1.5rem);
+  height: fit-content;
+  max-height: 90dvh;
+  display: block;
+  overflow: hidden;
+}
+
+/* Tactile CSS mask texture utility (visually-texture-content progressive enhancement) */
+.kivu-textured-strip {
+  --kivu-weave-mask:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.92) 25%, rgba(0, 0, 0, 0.68) 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, 0.92) 25%, rgba(0, 0, 0, 0.68) 25%);
+  -webkit-mask-image: var(--kivu-weave-mask);
+  -webkit-mask-size: 14px 14px;
+  -webkit-mask-repeat: repeat;
+  mask-image: var(--kivu-weave-mask);
+  mask-size: 14px 14px;
+  mask-repeat: repeat;
+}
+
+@supports (not (mask-image: linear-gradient(#000, #000))) and (not (-webkit-mask-image: linear-gradient(#000, #000))) {
+  .kivu-textured-strip {
+    background-image: url('/assets/back.png');
+    background-size: 180px 180px;
+  }
 }
 
 svg text {
@@ -13,11 +124,44 @@ svg text {
 :root {
   --kivu-primary: #fbbc04;
   --kivu-secondary: #174ea6;
-  --kivu-ink: #1a1200;
-  --kivu-surface: #fff;
-  --kivu-surface-soft: #f3f6fa;
+  --kivu-ink: #1e1e1e;
+  --kivu-surface: #ffffff;
+  --kivu-surface-soft: #f0f0f0;
   --kivu-muted: #4e5965;
-  --kivu-border: #cbd5e1;
+  --kivu-border: #1e1e1e;
+}
+
+.kivu-ribbon-bar {
+  height: 6px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.kivu-ribbon-bar > span:nth-child(1) { background: #4285f4; }
+.kivu-ribbon-bar > span:nth-child(2) { background: #ea4335; }
+.kivu-ribbon-bar > span:nth-child(3) { background: #fbbc04; }
+.kivu-ribbon-bar > span:nth-child(4) { background: #34a853; }
+
+.kivu-bento {
+  background: #ffffff;
+  border: 2px solid #1e1e1e;
+  border-radius: 28px;
+}
+
+.kivu-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Google Sans Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.875rem;
+  border-radius: 9999px;
+  border: 2px solid #1e1e1e;
+  background: #ffe7a5;
+  color: #1e1e1e;
 }
 
 app-navbar > nav {
@@ -32,29 +176,25 @@ app-navbar .nav-menu-toggle {
 
 app-navbar .nav-link:hover,
 app-navbar .nav-link.nav-active {
-  color: var(--kivu-secondary);
+  color: var(--kivu-ink);
 }
 
 app-home {
-  --home-gutter: max(24px, calc((100% - 1264px) / 2));
-}
-
-app-site:has(app-home),
-app-site:has(app-tshirt-order) {
-  --kivu-primary: #e8c270;
+  --home-gutter: max(20px, calc((100% - 1248px) / 2));
+  padding-bottom: 72px;
 }
 
 app-footer {
-  --footer-background: #202b26;
+  --footer-background: #141414;
 }
 
-app-home > section:not(.kivu-hero):not(.kivu-countdown),
+app-home > section:not(.kivu-hero):not(.kivu-countdown):not(.kivu-profile),
 app-home app-tshirt-showcase > section,
 app-home app-past-events-gallery > section {
-  padding-block: 96px;
+  padding-block: 56px;
 }
 
-app-home > section:not(.kivu-hero):not(.kivu-countdown),
+app-home > section:not(.kivu-hero):not(.kivu-countdown):not(.kivu-profile),
 app-home app-tshirt-showcase > section {
   padding-inline: var(--home-gutter);
 }
@@ -67,40 +207,49 @@ app-home app-tshirt-showcase > section > .max-w-7xl {
   padding-inline: 0;
 }
 
-app-home .kivu-event-strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 25px var(--home-gutter); background: var(--kivu-primary); color: var(--kivu-ink); }
-app-home .kivu-event-strip > div { display: flex; flex-direction: column; gap: 5px; }
-app-home .kivu-event-strip__label { font-size: 10px; font-weight: 700; }
+app-home .kivu-event-strip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  margin: 14px var(--home-gutter) 0;
+  padding: 20px 28px;
+  border-radius: 24px;
+  border: 2px solid #1e1e1e;
+  background: #ffe7a5;
+  color: #1e1e1e;
+}
+app-home .kivu-event-strip > div { display: flex; flex-direction: column; gap: 4px; }
+app-home .kivu-event-strip__label { font-family: 'Google Sans Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
 app-home .kivu-event-strip strong { font-size: 17px; }
-app-home .kivu-event-strip a { display: flex; gap: 20px; align-items: center; font-size: 13px; font-weight: 700; text-decoration: none; }
-app-home .kivu-event-strip a:hover { text-decoration: underline; }
-app-home .kivu-impact { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 9%; background: var(--kivu-surface); color: var(--kivu-ink); }
-app-home :is(#experience, #impact, #faq-guide) h2 { letter-spacing: 0; }
-app-home .kivu-impact h2 { font-size: 60px; line-height: 1.04; font-weight: 700; }
-app-home .kivu-impact h2 span { color: var(--kivu-secondary); }
-app-home .kivu-impact__intro > p:not(.kivu-section-label) { max-width: 430px; margin: 28px 0; color: var(--kivu-muted); font-size: 18px; line-height: 1.6; }
-app-home .kivu-impact__intro a { display: inline-flex; gap: 30px; align-items: center; border-bottom: 2px solid var(--kivu-ink); padding-bottom: 8px; font-weight: 700; }
-app-home .kivu-impact__intro a span { font-size: 22px; }
-app-home .kivu-impact__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
-app-home .kivu-impact__stat { min-width: 0; padding: 24px 0; }
-app-home .kivu-impact__stat strong { display: block; color: var(--kivu-secondary); font-size: 48px; line-height: 1; }
-app-home .kivu-impact__stat strong::before { content: ''; display: block; width: 40px; height: 5px; margin-bottom: 18px; background: var(--kivu-primary); }
-app-home .kivu-impact__stat h3 { margin-top: 14px; font-size: 17px; font-weight: 700; }
-app-home .kivu-impact__stat p { margin-top: 6px; color: var(--kivu-muted); font-size: 14px; line-height: 1.5; }
+app-home .kivu-event-strip a { display: inline-flex; gap: 12px; align-items: center; padding: 10px 18px; border-radius: 14px; border: 2px solid #1e1e1e; background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+app-home .kivu-event-strip a:hover { background: #fbbc04; }
 
-@media (max-width: 700px) {
-  app-home > section:not(.kivu-hero):not(.kivu-countdown),
+app-home .kivu-impact { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 6%; color: #1e1e1e; }
+app-home :is(#experience, #impact, #faq-guide) h2 { letter-spacing: -0.015em; }
+app-home .kivu-impact__intro { background: #fff; border: 2px solid #1e1e1e; border-radius: 28px; padding: 36px; align-self: start; }
+app-home .kivu-impact h2 { font-size: clamp(36px, 4.4vw, 54px); line-height: 1.04; font-weight: 700; }
+app-home .kivu-impact h2 span { color: #174ea6; }
+app-home .kivu-impact__intro > p:not(.kivu-section-label) { max-width: 430px; margin: 22px 0; color: #4e5965; font-size: 16px; line-height: 1.6; }
+app-home .kivu-impact__intro a { display: inline-flex; gap: 14px; align-items: center; padding: 10px 18px; border-radius: 14px; border: 2px solid #1e1e1e; background: #fbbc04; font-size: 14px; font-weight: 700; }
+app-home .kivu-impact__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+app-home .kivu-impact__stat { min-width: 0; padding: 22px; background: #fff; border: 2px solid #1e1e1e; border-radius: 22px; }
+app-home .kivu-impact__stat strong { display: block; font-family: 'Google Sans Mono', monospace; color: #174ea6; font-size: 38px; line-height: 1; }
+app-home .kivu-impact__stat strong::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 999px; margin-bottom: 14px; background: #fbbc04; }
+app-home .kivu-impact__stat h3 { margin-top: 12px; font-size: 16px; font-weight: 700; }
+app-home .kivu-impact__stat p { margin-top: 4px; color: #4e5965; font-size: 13px; line-height: 1.45; }
+
+@media (max-width: 768px) {
+  app-home > section:not(.kivu-hero):not(.kivu-countdown):not(.kivu-profile),
   app-home app-tshirt-showcase > section,
   app-home app-past-events-gallery > section {
-    padding-block: 64px;
+    padding-block: 36px;
   }
-  app-home .kivu-impact { grid-template-columns: 1fr; gap: 42px; }
-  app-home .kivu-impact h2 { font-size: 43px; }
-  app-home .kivu-impact__intro > p:not(.kivu-section-label) { font-size: 16px; }
-  app-home .kivu-impact__stats { column-gap: 20px; }
-  app-home .kivu-impact__stat strong { font-size: 34px; }
-  app-home .kivu-event-strip { grid-template-columns: 1fr; gap: 20px; }
-  app-home .kivu-event-strip strong { font-size: 14px; }
-  app-home .kivu-event-strip a { grid-column: 1 / -1; }
+  app-home .kivu-impact { grid-template-columns: 1fr; gap: 24px; }
+  app-home .kivu-impact__intro { padding: 24px; }
+  app-home .kivu-impact__stats { gap: 12px; }
+  app-home .kivu-impact__stat strong { font-size: 28px; }
+  app-home .kivu-event-strip { grid-template-columns: 1fr; gap: 14px; padding: 18px 20px; }
 }
 
 /* Global overflow fix - prevent horizontal scroll while allowing sticky positioning */
@@ -202,18 +351,18 @@ to use them :
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 500;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid transparent;
+  font-weight: 700;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid #1e1e1e;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
   outline: none;
   position: relative;
   overflow: hidden;
-  padding: 8px 18px; /* Default padding */
-  font-size: 0.875rem; /* Default font size */
-  border-radius: 0.5rem; /* Consistent rounded corners */
+  padding: 9px 18px;
+  font-size: 0.875rem;
+  border-radius: 0.875rem;
 }
 
 /* Responsive adjustments */
@@ -268,16 +417,16 @@ to use them :
 }
 
 .btn-primary {
-  background-color: var(--color-primary);
-  color: #111827;
-  font-weight: 600;
-  box-shadow: 0 2px 10px rgba(249, 171, 0, 0.28);
+  background-color: #fbbc04;
+  border-color: #1e1e1e;
+  color: #1e1e1e;
+  font-weight: 700;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-primary-dark);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(217, 149, 0, 0.35);
+  background-color: #ffd427;
+  color: #1e1e1e;
+  transform: translateY(-1px);
 }
 
 .btn-secondary {

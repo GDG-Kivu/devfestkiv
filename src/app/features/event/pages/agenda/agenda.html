@@ -1,48 +1,53 @@
-<div class="min-h-screen bg-gray-50">
-  <div class="max-w-4xl mx-auto px-4 py-16">
-    <!-- Header -->
-    <div class="text-center mb-12">
-      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-        Agenda {{ eventConfig.year }}
-      </h1>
-      <p class="text-xl text-gray-600">
-        Découvrez le programme complet de DevFest Kivu {{ eventConfig.year }}
-      </p>
-    </div>
+<div class="min-h-screen bg-[#F0F0F0] kivu-subtle-pattern pb-20">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-12 space-y-8">
+    <!-- Bento Hero Header -->
+    <header class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-6 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div class="space-y-3">
+        <span class="kivu-eyebrow-pill">PROGRAMME OFFICIEL • {{ eventConfig.year }}</span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-[#1E1E1E] tracking-tight leading-[1.06]">
+          Agenda <span class="text-[#174EA6]">DevFest Kivu</span><span class="text-[#EA4335]">.</span>
+        </h1>
+        <p class="text-sm sm:text-base text-[#4E5965] max-w-[34rem] leading-relaxed">
+          Découvrez les keynotes, talks techniques, ateliers pratiques et sessions de networking du
+          DevFest Kivu {{ eventConfig.year }}.
+        </p>
+      </div>
 
-    <!-- Filtres : Journées & Format sur la même ligne (scrollable horizontalement sans coupure à gauche) -->
+      <div class="font-google-mono text-xs font-bold px-4 py-2.5 rounded-2xl border-2 border-[#1E1E1E] bg-[#C3ECF6] text-[#1E1E1E] shrink-0 self-start md:self-auto">
+        {{ eventConfig.getFormattedDateBadge() }}
+      </div>
+    </header>
+
+    <!-- Filtres : Journées & Format -->
     <div
-      class="flex flex-nowrap items-center justify-start md:justify-center gap-2 mb-8 w-full overflow-x-auto pb-2 pt-0.5 px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      style="justify-content: safe center;"
+      class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border-2 border-[#1E1E1E] p-3 sm:p-4"
     >
-      <!-- Multi-Day Tab Switcher -->
       @if (festivalDays().length > 1) {
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             (click)="selectedDayId.set('all')"
-            class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
-            [class.bg-gray-900]="selectedDayId() === 'all'"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition cursor-pointer"
+            [class.bg-[#1E1E1E]]="selectedDayId() === 'all'"
             [class.text-white]="selectedDayId() === 'all'"
-            [class.bg-white]="selectedDayId() !== 'all'"
-            [class.text-gray-700]="selectedDayId() !== 'all'"
-            [class.border]="selectedDayId() !== 'all'"
+            [class.border-[#1E1E1E]]="selectedDayId() === 'all'"
+            [class.bg-[#F8F9FA]]="selectedDayId() !== 'all'"
+            [class.text-[#1E1E1E]]="selectedDayId() !== 'all'"
             [class.border-gray-300]="selectedDayId() !== 'all'"
           >
-            <span class="sm:hidden">Tout</span>
-            <span class="hidden sm:inline">Toutes les journées</span>
+            Toutes les journées
           </button>
 
           @for (day of festivalDays(); track day.id) {
             <button
               type="button"
               (click)="selectedDayId.set(day.id)"
-              class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
-              [class.bg-gray-900]="selectedDayId() === day.id"
-              [class.text-white]="selectedDayId() === day.id"
-              [class.bg-white]="selectedDayId() !== day.id"
-              [class.text-gray-700]="selectedDayId() !== day.id"
-              [class.border]="selectedDayId() !== day.id"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition cursor-pointer"
+              [class.bg-[#FBBC04]]="selectedDayId() === day.id"
+              [class.text-[#1E1E1E]]="selectedDayId() === day.id"
+              [class.border-[#1E1E1E]]="selectedDayId() === day.id"
+              [class.bg-[#F8F9FA]]="selectedDayId() !== day.id"
+              [class.text-[#1E1E1E]]="selectedDayId() !== day.id"
               [class.border-gray-300]="selectedDayId() !== day.id"
             >
               {{ day.name }} ({{ day.date }})
@@ -51,78 +56,87 @@
         </div>
       }
 
-      <!-- Liste déroulante des formats et favoris -->
       @if (!isLoading() && allAgendaItems().length > 0) {
-        <div class="relative shrink-0 min-w-[140px] sm:min-w-[180px] max-w-[170px] sm:max-w-xs">
+        <div class="relative min-w-[200px]">
           <select
             [value]="selectedFormat()"
             (change)="onFormatChange($event)"
             aria-label="Filtrer par format"
-            class="w-full appearance-none bg-white border border-gray-300 hover:border-gray-400 text-gray-700 font-medium text-xs sm:text-sm rounded-lg px-3 sm:px-3.5 py-1.5 sm:py-2 pr-7 sm:pr-9 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#00458f] focus:border-[#00458f] transition cursor-pointer"
+            class="w-full appearance-none bg-[#F8F9FA] border-2 border-[#1E1E1E] text-[#1E1E1E] font-bold text-xs sm:text-sm rounded-xl px-4 py-2 pr-9 focus:outline-none cursor-pointer"
           >
             @for (chip of formatChips; track chip.value) {
               <option [value]="chip.value">
-                {{ chip.value === 'favorites' && favoriteIds().size > 0 ? chip.label + ' (' + favoriteIds().size + ')' : chip.label }}
+                {{
+                  chip.value === 'favorites' && favoriteIds().size > 0
+                    ? chip.label + ' (' + favoriteIds().size + ')'
+                    : chip.label
+                }}
               </option>
             }
           </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 sm:px-3 text-gray-400">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#1E1E1E]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
         </div>
       }
     </div>
 
-    <!-- Annonce du nombre de résultats aux lecteurs d'écran -->
     @if (!isLoading() && allAgendaItems().length > 0) {
       <p class="sr-only" role="status" aria-live="polite">
         {{ filteredAgendaEvents().length }} session(s) affichée(s)
       </p>
     }
 
-    <div class="p-1 animate-fade-in">
+    <!-- Liste des sessions -->
+    <div class="space-y-4 animate-fade-in">
       @if (isLoading()) {
-        <div class="text-gray-500 text-center py-12">Chargement du programme...</div>
+        <div class="bg-white rounded-[24px] border-2 border-[#1E1E1E] p-12 text-center font-google-mono text-sm text-[#4E5965]">
+          Chargement du programme...
+        </div>
       } @else if (filteredAgendaEvents().length > 0) {
         @for (event of filteredAgendaEvents(); track event.id || $index) {
-          <div
-            class="bg-white m-4 p-4 border rounded-lg border-gray-200 max-w-2xl mx-auto w-full transition"
+          <article
+            class="bg-white p-5 sm:p-6 rounded-[24px] border-2 border-[#1E1E1E] transition hover:-translate-y-0.5"
           >
-            <!-- Ligne heure + duree + favori-->
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-sm text-gray-600 font-medium">
-                {{ event.time }}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2">
+                <span class="font-google-mono text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border-2 border-[#1E1E1E] bg-[#F0F0F0] text-[#1E1E1E]">
+                  {{ event.time }}
+                </span>
+                @if (festivalDays().length > 1 && selectedDayId() === 'all') {
+                  <span class="font-google-mono text-xs font-bold text-[#4E5965]">
+                    • {{ getDayName(event.dayId) }}
+                  </span>
+                }
               </div>
 
               <div class="flex items-center gap-2">
-              <span class="px-3 py-1 text-xs font-semibold rounded-full bg-orange-500 text-white shadow-xs">
-                {{ event.minutes }} min
-              </span>
+                <span class="font-google-mono px-3 py-1 text-xs font-bold rounded-full border-[1.5px] border-[#1E1E1E] bg-[#FFE7A5] text-[#1E1E1E]">
+                  {{ event.minutes }} min
+                </span>
 
-              <button
+                <button
                   type="button"
                   (click)="toggleFavorite(event.id)"
-                  class="p-1 rounded-full cursor-pointer transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                  [class.text-amber-600]="isFavorite(event.id)"
-                  [class.text-gray-500]="!isFavorite(event.id)"
+                  class="w-9 h-9 rounded-xl border-2 border-[#1E1E1E] flex items-center justify-center cursor-pointer transition"
+                  [class.bg-[#FBBC04]]="isFavorite(event.id)"
+                  [class.bg-white]="!isFavorite(event.id)"
                   [attr.aria-label]="
                     (isFavorite(event.id) ? 'Retirer des favoris' : 'Ajouter aux favoris') +
                     ' : ' +
                     event.title
                   "
                 >
-
-                <svg
-                    class="w-5 h-5"
+                  <svg
+                    class="w-4 h-4 text-[#1E1E1E]"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     stroke-width="2"
                     stroke-linejoin="round"
                     [attr.fill]="isFavorite(event.id) ? 'currentColor' : 'none'"
                     aria-hidden="true"
-                    focusable="false"
                   >
                     <path
                       d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5z"
@@ -132,49 +146,53 @@
               </div>
             </div>
 
-            <!-- Titre -->
-            <div class="text-lg font-bold mt-2 text-gray-900">
+            <h2 class="text-lg sm:text-xl font-bold mt-3 text-[#1E1E1E] leading-snug">
               {{ event.title }}
-            </div>
+            </h2>
 
-            <!-- Speaker -->
             @if (event.speaker) {
-              <div class="text-gray-700 text-sm mt-1">
+              <p class="text-sm font-medium text-[#174EA6] mt-1">
                 {{ event.speaker }}
-              </div>
+              </p>
             }
 
-            <div class="mt-3 flex items-center gap-2 flex-wrap">
+            @if (event.description) {
+              <p class="text-sm text-[#4E5965] mt-2 leading-relaxed">
+                {{ event.description }}
+              </p>
+            }
+
+            <div class="mt-4 pt-3 border-t border-gray-200 flex items-center gap-2 flex-wrap">
               <span
-                class="px-3 py-1 rounded-full text-xs font-medium shadow-xs"
+                class="font-google-mono px-3 py-1 rounded-full text-xs font-bold border-[1.5px]"
                 [ngClass]="getBadgeColor(event.category)"
               >
                 {{ event.category }}
               </span>
               @if (event.room) {
-                <span class="text-xs text-gray-600 bg-gray-100 px-3 py-1 rounded-full border border-gray-200">
+                <span class="font-google-mono text-xs font-bold text-[#1E1E1E] bg-[#F8F9FA] px-3 py-1 rounded-full border-[1.5px] border-[#1E1E1E]">
                   📍 {{ event.room }}
                 </span>
               }
             </div>
-          </div>
+          </article>
         }
       } @else if (allAgendaItems().length === 0) {
-        <!-- Aucune session publiée --> 
-        <div class="text-gray-500 text-center py-12">Le programme sera annoncé prochainement.</div>
+        <div class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-12 text-center space-y-2">
+          <p class="text-lg font-bold text-[#1E1E1E]">Le programme sera annoncé prochainement.</p>
+          <p class="text-sm text-[#4E5965]">Restez connecté aux annonces officielles GDG Kivu.</p>
+        </div>
       } @else if ((showFavoritesOnly() || selectedFormat() === 'favorites') && favoriteIds().size === 0) {
-        <!-- Favoris vides -->
-        <div class="text-gray-600 text-center py-12">
+        <div class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-12 text-center text-[#1E1E1E] font-medium">
           Aucun favori sélectionné. Cliquez sur <span aria-hidden="true">⭐</span> pour ajouter des sessions.
         </div>
       } @else {
-        <!-- Filtres sans résultat -->
-        <div class="text-gray-600 text-center py-12">
-          <p>Aucune session ne correspond à ces filtres.</p>
+        <div class="bg-white rounded-[28px] border-2 border-[#1E1E1E] p-12 text-center space-y-4">
+          <p class="text-base font-bold text-[#1E1E1E]">Aucune session ne correspond à ces filtres.</p>
           <button
             type="button"
             (click)="resetFilters()"
-            class="mt-4 px-4 py-2 rounded-lg text-sm font-semibold bg-gray-900 text-white cursor-pointer hover:bg-gray-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            class="btn btn-primary"
           >
             Réinitialiser les filtres
           </button>
