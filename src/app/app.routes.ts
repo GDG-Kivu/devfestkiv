@@ -58,6 +58,8 @@ export const routes: Routes = [
         data: {
           description:
             'Créez votre photo de profil personnalisée du DevFest Kivu et partagez-la avec votre réseau.',
+          image: '/assets/dp-generator-og.png',
+          imageAlt: 'Exemple de badge officiel DevFest Kivu 2026',
         },
         loadComponent: () => import('./features/event/pages/dp-generator/dp-generator'),
       },

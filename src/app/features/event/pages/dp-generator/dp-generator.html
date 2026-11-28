@@ -664,7 +664,7 @@
   </main>
 
   <!-- =========================================================================
-       NATIVE <dialog> IMAGE CROPPER MODAL (Modern Web Guidance `dialog` compliant)
+       NATIVE <dialog> IMAGE CROPPER MODAL (Smooth Touch & Mouse Pan/Zoom)
        ========================================================================= -->
   <dialog
     #cropperDialog
@@ -673,9 +673,9 @@
     class="kivu-cropper-dialog rounded-[24px] sm:rounded-[28px] border-2 border-[#1E1E1E] bg-white p-0 text-[#1E1E1E] backdrop:bg-black/75 backdrop:backdrop-blur-xs"
   >
     @if (isCropperOpen()) {
-      <div class="flex flex-col max-h-[88dvh] w-full overflow-hidden">
+      <div class="flex flex-col max-h-[90dvh] w-full overflow-hidden">
         <!-- Modal Header -->
-        <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b-2 border-[#1E1E1E] bg-[#F8F9FA] shrink-0">
+        <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b-2 border-[#1E1E1E] bg-white shrink-0">
           <div>
             <h2 id="cropper-dialog-title" class="text-base sm:text-lg font-bold text-[#1E1E1E]">
               Recadrez votre portrait
@@ -686,6 +686,7 @@
           </div>
           <button
             type="button"
+            autofocus
             (click)="imageCropperCancelled()"
             class="w-9 h-9 rounded-xl border-2 border-[#1E1E1E] bg-white hover:bg-[#FFE7A5] flex items-center justify-center font-bold cursor-pointer shrink-0"
             aria-label="Annuler le recadrage"
@@ -694,46 +695,21 @@
           </button>
         </div>
 
-        <!-- Cropper Stage (Explicit height so mobile WebKit & emulators never collapse to 0px) -->
-        <div class="p-3 sm:p-5 bg-[#F0F0F0] flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-          <div class="w-full h-[300px] sm:h-[380px] rounded-2xl overflow-hidden bg-[#1E1E1E]/5 flex items-center justify-center">
-            @if (imageBase64(); as base64) {
-              <image-cropper
-                [imageBase64]="base64"
-                [maintainAspectRatio]="true"
-                [aspectRatio]="activeTab === 'profile' ? 1 : 0.74"
-                [resizeToWidth]="1080"
-                [format]="'png'"
-                [output]="'base64'"
-                style="width: 100%; height: 100%; max-height: 380px; display: block"
-                (imageCropped)="onImageCropped($event)"
-                (loadImageFailed)="onCropperLoadFailed()"
-              />
-            } @else {
-              <p class="font-google-mono text-xs font-bold text-[#4E5965]">Chargement de l’image…</p>
-            }
+        @if (imageBase64(); as base64) {
+          <app-kivu-image-cropper
+            [imageSrc]="base64"
+            [aspectRatio]="activeTab === 'profile' ? 1 : 0.74"
+            [roundGuide]="activeTab === 'profile'"
+            [outputWidth]="1080"
+            (cropped)="onCustomCropApplied($event)"
+            (cancelled)="imageCropperCancelled()"
+            (loadFailed)="onCropperLoadFailed()"
+          />
+        } @else {
+          <div class="h-[300px] sm:h-[380px] bg-[#141414] flex items-center justify-center">
+            <p class="font-google-mono text-xs font-bold text-white/80">Chargement de l’image…</p>
           </div>
-        </div>
-
-        <!-- Modal Actions Footer -->
-        <div class="flex items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t-2 border-[#1E1E1E] bg-white shrink-0">
-          <button
-            type="button"
-            autofocus
-            (click)="imageCropperCancelled()"
-            class="px-4 sm:px-5 py-2.5 rounded-xl border-2 border-[#1E1E1E] bg-white hover:bg-gray-100 font-bold text-xs sm:text-sm cursor-pointer"
-          >
-            Annuler
-          </button>
-          <button
-            type="button"
-            [disabled]="!tempCroppedImage()"
-            (click)="confirmCrop()"
-            class="px-5 sm:px-6 py-2.5 rounded-xl border-2 border-[#1E1E1E] bg-[#FBBC04] hover:bg-[#FFD427] text-[#1E1E1E] font-bold text-xs sm:text-sm cursor-pointer disabled:opacity-50"
-          >
-            {{ tempCroppedImage() ? 'Appliquer au badge' : 'Préparation…' }}
-          </button>
-        </div>
+        }
       </div>
     }
   </dialog>
