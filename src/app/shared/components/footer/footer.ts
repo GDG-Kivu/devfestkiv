@@ -11,103 +11,115 @@ import { ShareService } from '../../../features/event/services/share.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <footer class="footer relative text-gray-200 overflow-hidden">
-      <div class="footer__inner mx-auto py-16 md:py-24">
-        <!-- Main Footer Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+    <footer class="bg-[#141414] text-[#F5F5F5] border-t-2 border-[#1E1E1E] relative overflow-hidden">
+      <!-- Top Google 4-Color Ribbon -->
+      <div class="h-1.5 w-full grid grid-cols-4" aria-hidden="true">
+        <div class="bg-[#4285F4]"></div>
+        <div class="bg-[#EA4335]"></div>
+        <div class="bg-[#FBBC04]"></div>
+        <div class="bg-[#34A853]"></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+        <!-- Main Bento Footer Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           <!-- Brand Column -->
-          <div class="space-y-4">
-            <div>
+          <div class="lg:col-span-4 space-y-4">
+            <div class="inline-flex items-center px-4 py-2.5 rounded-2xl bg-white border-2 border-[#FBBC04]">
               <img
-                src="/assets/dark-logo.png"
+                src="/assets/logo-devfest-kivu-2026.png"
                 alt="DevFest Kivu Logo"
-                class="h-10 w-auto"
-                width="865"
-                height="289"
+                class="h-10 w-auto object-contain block"
+                width="380"
+                height="110"
                 loading="lazy"
               />
             </div>
-            <p class="text-sm text-gray-300 leading-relaxed">
-              GDG Kivu rassemble les passionnés du numérique pour apprendre, partager et développer
-              les talents de la région. DevFest Kivu est le rendez-vous majeur de notre communauté.
+
+            <p class="text-sm text-[#B5BAC1] leading-relaxed max-w-[22rem]">
+              GDG Kivu rassemble les passionnés du numérique de Bukavu, Goma et Uvira pour apprendre,
+              partager et bâtir des solutions utiles.
+            </p>
+
+            <p class="font-google-mono text-xs font-bold tracking-wider text-[#FBBC04]">
+              [🌐] &lt;&gt; // GOOGLE DEVELOPER GROUPS KIVU
             </p>
           </div>
 
           <!-- Liens rapides -->
-          <div class="space-y-4">
-            <h3 class="text-sm font-bold text-gray-100 uppercase tracking-wide">Liens rapides</h3>
+          <div class="lg:col-span-2 space-y-3.5">
+            <h3 class="font-google-mono text-xs font-bold text-[#FBBC04] uppercase tracking-[0.16em]">
+              Navigation
+            </h3>
             <nav class="space-y-2.5" aria-label="Liens rapides">
-              <a
-                routerLink="/"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Accueil</a
-              >
-              <a
-                routerLink="/agenda"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Programme</a
-              >
-              <a
-                routerLink="/speakers"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Intervenants</a
-              >
-              <a
-                routerLink="/sponsor"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Partenaires</a
-              >
+              <a routerLink="/" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Accueil
+              </a>
+              <a routerLink="/agenda" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Programme
+              </a>
+              <a routerLink="/speakers" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Intervenants
+              </a>
+              <a routerLink="/sponsor" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Partenaires
+              </a>
             </nav>
           </div>
 
           <!-- Ressources -->
-          <div class="space-y-4">
-            <h3 class="text-sm font-bold text-gray-100 uppercase tracking-wide">Ressources</h3>
+          <div class="lg:col-span-2 space-y-3.5">
+            <h3 class="font-google-mono text-xs font-bold text-[#FBBC04] uppercase tracking-[0.16em]">
+              Ressources
+            </h3>
             <nav class="space-y-2.5" aria-label="Ressources">
-              <a
-                routerLink="/qa"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Questions fréquentes</a
-              >
-              <a
-                routerLink="/dp-generator"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Générateur de DP</a
-              >
+              <a routerLink="/qa" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Questions fréquentes
+              </a>
+              <a routerLink="/dp-generator" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Studio Badge DP
+              </a>
+              <a routerLink="/tshirt-order" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                T-shirt Officiel
+              </a>
               <a
                 href="https://developers.google.com/community-guidelines"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Code de conduite <span class="sr-only">(s'ouvre dans un nouvel onglet)</span></a
+                class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition"
               >
-              <a
-                routerLink="/contact"
-                class="block text-sm text-gray-300 hover:text-white font-medium transition-colors duration-200"
-                >Contact & Support</a
-              >
+                Code de conduite <span class="sr-only">(nouvel onglet)</span>
+              </a>
+              <a routerLink="/contact" class="block text-sm text-[#E5E7EB] hover:text-[#FBBC04] font-medium transition">
+                Contact &amp; Support
+              </a>
             </nav>
           </div>
 
-          <!-- Suivez-nous + Newsletter -->
-          <div class="space-y-4">
-            <h3 class="text-sm font-bold text-gray-100 uppercase tracking-wide">Suivez-nous</h3>
+          <!-- Suivez-nous + Newsletter Card -->
+          <div class="lg:col-span-4 rounded-[24px] border-2 border-white/15 bg-[#1E1E1E] p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-google-mono text-xs font-bold text-[#FBBC04] uppercase tracking-[0.16em]">
+                Communauté
+              </h3>
+              <button
+                type="button"
+                (click)="shareEvent()"
+                class="font-google-mono text-[11px] font-bold px-3 py-1 rounded-full border border-[#FBBC04] text-[#FBBC04] hover:bg-[#FBBC04] hover:text-[#141414] transition cursor-pointer"
+              >
+                Partager ↗
+              </button>
+            </div>
 
             <div class="flex gap-2.5" role="group" aria-label="Réseaux sociaux">
               <a
                 href="https://x.com/GdgKivu"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="w-9 h-9 bg-amber-400 text-gray-950 hover:bg-amber-300 rounded-full flex items-center justify-center transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="w-10 h-10 rounded-xl border-2 border-white/20 bg-[#141414] text-white hover:bg-[#FBBC04] hover:text-[#141414] hover:border-[#FBBC04] flex items-center justify-center transition"
                 aria-label="Devfest Kivu sur X (Twitter), s'ouvre dans un nouvel onglet"
               >
-                <svg
-                  class="w-4 h-4"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
                   />
@@ -117,16 +129,10 @@ import { ShareService } from '../../../features/event/services/share.service';
                 href="https://www.youtube.com/@gdgKivu"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="w-9 h-9 bg-amber-400 text-gray-950 hover:bg-amber-300 rounded-full flex items-center justify-center transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="w-10 h-10 rounded-xl border-2 border-white/20 bg-[#141414] text-white hover:bg-[#EA4335] hover:text-white hover:border-[#EA4335] flex items-center justify-center transition"
                 aria-label="Devfest Kivu sur YouTube, s'ouvre dans un nouvel onglet"
               >
-                <svg
-                  class="w-4 h-4"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
                   />
@@ -136,49 +142,23 @@ import { ShareService } from '../../../features/event/services/share.service';
                 href="https://www.linkedin.com/company/gdg-kivu/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="w-9 h-9 bg-amber-400 text-gray-950 hover:bg-amber-300 rounded-full flex items-center justify-center transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="w-10 h-10 rounded-xl border-2 border-white/20 bg-[#141414] text-white hover:bg-[#4285F4] hover:text-white hover:border-[#4285F4] flex items-center justify-center transition"
                 aria-label="Devfest Kivu sur LinkedIn, s'ouvre dans un nouvel onglet"
               >
-                <svg
-                  class="w-4 h-4"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
                   />
                 </svg>
               </a>
             </div>
-            <button
-              type="button"
-              (click)="shareEvent()"
-              class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-400/70 text-amber-300 text-xs font-bold cursor-pointer hover:bg-amber-400 hover:text-gray-950 transition-colors"
-            >
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-                aria-hidden="true"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"
-                />
-              </svg>
-              Partager l'événement
-            </button>
+
             <!-- Newsletter -->
             <div class="space-y-2 pt-1">
-              <p class="text-xs font-bold text-gray-200">Restez informé des actualités :</p>
+              <p class="text-xs font-bold text-[#E5E7EB]">Recevoir les annonces DevFest Kivu :</p>
               <form
                 (ngSubmit)="subscribeNewsletter()"
-                class="flex"
+                class="flex gap-2"
                 aria-label="Inscription à la newsletter"
               >
                 <input
@@ -188,50 +168,25 @@ import { ShareService } from '../../../features/event/services/share.service';
                   aria-label="Votre adresse email pour la newsletter"
                   [(ngModel)]="newsletterEmail"
                   name="newsletterEmail"
-                  placeholder="Votre adresse email"
-                  class="flex-1 px-3 py-2 text-xs text-gray-900 placeholder:text-gray-500 bg-white rounded-l-lg focus:outline-none focus:ring-2 focus:ring-amber-200 border border-gray-300 border-r-0 min-w-0"
+                  placeholder="nom@exemple.com"
+                  class="flex-1 px-3.5 py-2.5 text-xs text-[#1E1E1E] placeholder:text-gray-500 bg-white rounded-xl border-2 border-[#1E1E1E] focus:outline-none min-w-0"
                 />
                 <button
                   type="submit"
                   [disabled]="isSubscribing() || !newsletterEmail.trim()"
                   [attr.aria-busy]="isSubscribing()"
-                  [attr.aria-label]="isSubscribing() ? 'Inscription en cours' : null"
-                  class="px-3 py-2 bg-gray-900 text-white text-xs font-bold rounded-r-lg cursor-pointer hover:bg-gray-700 disabled:opacity-50 whitespace-nowrap transition-colors flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+                  class="px-4 py-2.5 bg-[#FBBC04] hover:bg-[#FFD427] text-[#141414] text-xs font-bold rounded-xl border-2 border-[#1E1E1E] cursor-pointer disabled:opacity-50 whitespace-nowrap transition shrink-0"
                 >
-                  @if (isSubscribing()) {
-                    <svg
-                      class="w-4 h-4 animate-spin"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      focusable="false"
-                    >
-                      <circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle>
-                      <path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                  } @else {
-                    <span>S'abonner</span>
-                  }
+                  {{ isSubscribing() ? '...' : "S'abonner" }}
                 </button>
               </form>
               @if (newsletterFeedback()) {
                 <p
-                  class="text-xs pt-0.5 min-h-4"
+                  class="text-xs pt-0.5"
                   role="status"
                   aria-live="polite"
-                  [class.text-emerald-200]="feedbackType() === 'success'"
-                  [class.text-rose-200]="feedbackType() === 'error'"
+                  [class.text-[#5CDB6D]]="feedbackType() === 'success'"
+                  [class.text-[#FF7DAF]]="feedbackType() === 'error'"
                 >
                   {{ newsletterFeedback() }}
                 </p>
@@ -240,68 +195,27 @@ import { ShareService } from '../../../features/event/services/share.service';
           </div>
         </div>
 
-        <!-- Copyright -->
-        <div class="border-t border-white/10 mt-10 pt-6 text-center">
-          <p class="text-xs text-gray-400">
-            © {{ currentYear }} DevFest Kivu. Tous droits réservés.
-          </p>
+        <!-- Bottom Bar -->
+        <div class="border-t border-white/15 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#9CA3AF]">
+          <p>© {{ currentYear }} GDG Kivu • DevFest Kivu. Tous droits réservés.</p>
+          <p class="font-google-mono text-[11px] text-[#B5BAC1]">BUKAVU • GOMA • UVIRA — RD CONGO</p>
         </div>
       </div>
     </footer>
+
     @if (toast(); as t) {
       <div
         role="status"
         aria-live="polite"
-        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl shadow-xl ring-1 ring-black/10 text-sm font-semibold flex items-center gap-2"
-        [class.bg-amber-400]="t.kind === 'success'"
-        [class.text-gray-950]="t.kind === 'success'"
-        [class.bg-rose-600]="t.kind === 'error'"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl border-2 border-[#1E1E1E] text-sm font-bold flex items-center gap-2"
+        [class.bg-[#FBBC04]]="t.kind === 'success'"
+        [class.text-[#141414]]="t.kind === 'success'"
+        [class.bg-[#EA4335]]="t.kind === 'error'"
         [class.text-white]="t.kind === 'error'"
       >
         <span aria-hidden="true">{{ t.kind === 'success' ? '✓' : '⚠' }}</span>
         {{ t.text }}
       </div>
-    }
-  `,
-  styles: `
-    .footer {
-      background: var(--footer-background, #202b26);
-      color: white;
-    }
-    .footer__inner {
-      width: min(100% - 48px, 1264px);
-    }
-    .footer h3 {
-      color: var(--kivu-primary);
-      letter-spacing: 0;
-    }
-    .footer nav a {
-      color: #e1e9f8;
-    }
-    .footer nav a:hover {
-      color: var(--kivu-primary);
-    }
-    .footer [aria-label='Réseaux sociaux'] a {
-      background: transparent;
-      color: white;
-      border: 1px solid #a7aaa3;
-    }
-    .footer [aria-label='Réseaux sociaux'] a:hover {
-      background: var(--kivu-primary);
-      color: var(--kivu-ink);
-      border-color: var(--kivu-primary);
-    }
-    .footer form button {
-      background: var(--kivu-primary);
-      color: var(--kivu-ink);
-    }
-    .footer form button:hover:not(:disabled) {
-      background: white;
-    }
-    .footer a:focus-visible,
-    .footer button:focus-visible {
-      outline: 2px solid var(--kivu-primary);
-      outline-offset: 3px;
     }
   `,
 })
@@ -316,7 +230,6 @@ export class Footer {
   newsletterFeedback = signal<string | null>(null);
   feedbackType = signal<'success' | 'error'>('success');
 
-  // Toast de partage
   toast = signal<{ text: string; kind: 'success' | 'error' } | null>(null);
   private toastTimer?: ReturnType<typeof setTimeout>;
 
@@ -325,10 +238,8 @@ export class Footer {
     const title = this.eventConfig.fullName;
     const text = `Rejoins-moi au ${title} ! 📅 ${this.eventConfig.getFormattedDateBadge()}`;
 
-    // 1) Partage natif (WhatsApp, X, LinkedIn… selon les apps installées)
     if (await this.shareService.shareUrl(title, text, url)) return;
 
-    // 2) Fallback : copie dans le presse-papier + notification
     const copied = await this.shareService.copyToClipboard(`${text}\n${url}`);
     this.showToast(
       copied

@@ -1,140 +1,450 @@
 <div
   id="dp-capture-zone-generator"
   data-capture-zone="generator"
-  class="relative w-[837px] h-[837px] overflow-hidden transition-colors duration-300"
-  [class.bg-primary-pastel]="generatorTheme === 'default'"
-  [class.bg-yellow-50]="generatorTheme === 'white'"
+  class="relative w-[1080px] h-[1080px] overflow-hidden select-none"
+  [style.background-color]="palette().surface"
+  [style.color]="palette().ink"
 >
-  @if (role() === 'attendee') {
-    <!-- Cadre de fond -->
+  <!-- =======================================================================
+       LAYER 0 : KIVU CULTURAL TEXTURES & DEVFEST 2026 ARCHITECTURAL WATERMARK
+       ======================================================================= -->
+  @if (customBackgroundUrl(); as bgUrl) {
     <img
-      [src]="frameUrl"
-      alt="Cadre de fond DevFest"
-      class="absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-300 ease-in"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
+      [src]="bgUrl"
+      alt=""
+      crossorigin="anonymous"
+      class="absolute inset-0 w-full h-full object-cover z-0 opacity-30 pointer-events-none"
     />
+  }
 
-    <!-- Bloc citation -->
-    <div
-      class="absolute top-40 left-24 w-[286px] z-20 transition-all duration-500 ease-out"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-x-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.-translate-x-full]="uiState !== 'templateVisible'"
+  @if (textureMode() !== 'clean') {
+    <!-- Authentic Kivu Woven & Tactile Grain SVG Pattern (Zero CORS taint, retina sharp) -->
+    <svg
+      class="absolute inset-0 w-full h-full z-0 pointer-events-none"
+      viewBox="0 0 1080 1080"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
     >
-      <div
-        class="relative bg-primary border-4 border-accent p-8 rounded-2xl shadow-lg"
-        [style.background-color]="primaryColor"
-        [style.border-color]="accentColor"
-      >
-        <p class="text-gray-800 text-3xl italic text-center leading-tight break-words">
-          "{{ quote || defaultQuote }}"
-        </p>
+      <defs>
+        <!-- Woven Kivu Diamond & Volcanic Chevron Tile -->
+        <pattern [attr.id]="'kivu-woven-tile-' + uid" width="120" height="120" patternUnits="userSpaceOnUse">
+          <!-- Outer Kivu diamond -->
+          <path
+            d="M60 10L110 60L60 110L10 60Z"
+            [attr.stroke]="palette().ink"
+            [attr.stroke-opacity]="textureMode() === 'woven' ? (palette().isDark ? 0.11 : 0.065) : 0.03"
+            stroke-width="1.6"
+          />
+          <!-- Nested Imigongo diamond -->
+          <path
+            d="M60 30L90 60L60 90L30 60Z"
+            [attr.stroke]="effectiveAccent()"
+            [attr.stroke-opacity]="textureMode() === 'woven' ? (palette().isDark ? 0.16 : 0.11) : 0.045"
+            stroke-width="1.6"
+          />
+          <!-- Corner mountain chevrons -->
+          <path
+            d="M0 22L14 8L28 22M92 22L106 8L120 22M0 98L14 112L28 98M92 98L106 112L120 98"
+            [attr.stroke]="palette().ink"
+            [attr.stroke-opacity]="textureMode() === 'woven' ? (palette().isDark ? 0.1 : 0.055) : 0.025"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Rhythm dots -->
+          <circle
+            cx="60"
+            cy="60"
+            r="3"
+            [attr.fill]="effectiveAccent()"
+            [attr.fill-opacity]="textureMode() === 'woven' ? 0.18 : 0.07"
+          />
+          <circle
+            cx="0"
+            cy="0"
+            r="2"
+            [attr.fill]="palette().ink"
+            [attr.fill-opacity]="textureMode() === 'woven' ? 0.1 : 0.04"
+          />
+        </pattern>
 
+        <!-- Fine Tactile Halftone Micro-Grain -->
+        <pattern [attr.id]="'kivu-micro-grain-' + uid" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle
+            cx="3"
+            cy="3"
+            r="0.9"
+            [attr.fill]="palette().ink"
+            [attr.fill-opacity]="palette().isDark ? 0.09 : 0.045"
+          />
+          <circle
+            cx="12"
+            cy="11"
+            r="0.7"
+            [attr.fill]="palette().ink"
+            [attr.fill-opacity]="palette().isDark ? 0.07 : 0.035"
+          />
+        </pattern>
+      </defs>
+
+      <rect width="1080" height="1080" [attr.fill]="'url(#kivu-woven-tile-' + uid + ')'" />
+      <rect width="1080" height="1080" [attr.fill]="'url(#kivu-micro-grain-' + uid + ')'" />
+    </svg>
+  }
+
+  <!-- Top Signature Google 4-Color × Kivu Ribbon -->
+  <div class="absolute top-0 left-0 right-0 h-[10px] z-30 grid grid-cols-4">
+    <div style="background-color: #4285f4"></div>
+    <div style="background-color: #ea4335"></div>
+    <div style="background-color: #fbbc04"></div>
+    <div style="background-color: #34a853"></div>
+  </div>
+
+  <!-- =======================================================================
+       LAYOUT 1 : BENTO 2026 (Official Google DevFest 2026 Slide Deck × Kivu)
+       ======================================================================= -->
+  @if (template() === 'classic') {
+    <!-- Stepped Bento Architectural Container (Exact Slide 07 & Slide 08 Geometry) -->
+    <svg
+      class="absolute inset-0 w-[1080px] h-[1080px] z-10 pointer-events-none"
+      viewBox="0 0 1080 1080"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <!-- Subtle architectural offset shadow plate (solid fill, 100% html2canvas-safe) -->
+      <path
+        d="M 84 178 L 744 178 A 32 32 0 0 0 776 146 L 776 90 A 32 32 0 0 1 808 58 L 1010 58 A 32 32 0 0 1 1042 90 L 1042 898 A 32 32 0 0 1 1010 930 L 724 930 A 32 32 0 0 0 692 962 L 692 1004 A 32 32 0 0 1 660 1036 L 84 1036 A 32 32 0 0 1 52 1004 L 52 210 A 32 32 0 0 1 84 178 Z"
+        [attr.fill]="effectiveAccent()"
+        fill-opacity="0.28"
+      />
+
+      <!-- Main Stepped Bento Card -->
+      <path
+        d="M 76 170 L 736 170 A 32 32 0 0 0 768 138 L 768 82 A 32 32 0 0 1 800 50 L 1002 50 A 32 32 0 0 1 1034 82 L 1034 890 A 32 32 0 0 1 1002 922 L 716 922 A 32 32 0 0 0 684 954 L 684 996 A 32 32 0 0 1 652 1028 L 76 1028 A 32 32 0 0 1 44 996 L 44 202 A 32 32 0 0 1 76 170 Z"
+        [attr.fill]="palette().card"
+        [attr.stroke]="palette().stroke"
+        stroke-width="3"
+      />
+
+      <!-- Top-Left Header Arrow & Wireframe Globe (Slide 07 exact motif) -->
+      <g [attr.stroke]="palette().ink" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Long horizontal arrow -->
+        <line x1="392" y1="106" x2="604" y2="106" />
+        <path d="M566 68C574 90 588 102 608 106C588 110 574 122 566 144" fill="none" />
+
+        <!-- Wireframe Globe -->
+        <g transform="translate(682 106)">
+          <circle cx="0" cy="0" r="40" />
+          <ellipse cx="0" cy="0" rx="18" ry="40" />
+          <line x1="-37" y1="-14" x2="37" y2="-14" />
+          <line x1="-37" y1="14" x2="37" y2="14" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- Top-Left Notch : Official DevFest Kivu 2026 Mountain Logo -->
+    <div class="absolute top-[52px] left-[48px] h-[104px] flex items-center z-20">
+      <app-kivu-devfest-logo
+        [height]="96"
+        [dark]="palette().isDark"
+        [braceColor]="effectiveAccent()"
+        [customUrl]="customLogoUrl()"
+      />
+    </div>
+
+    <!-- Top-Right Raised Bento Tab : Edition Year 2026 in Google Sans Mono -->
+    <div
+      class="absolute top-[56px] left-[774px] w-[254px] h-[106px] flex flex-col items-center justify-center z-20"
+    >
+      <span
+        class="font-google-mono text-[56px] leading-none font-normal tracking-[0.04em]"
+        [style.color]="palette().ink"
+      >
+        {{ editionYear() }}
+      </span>
+      <span
+        class="font-google-mono text-[11px] font-semibold tracking-[0.22em] uppercase mt-1"
+        [style.color]="palette().muted"
+      >
+        ÉDITION BUKAVU
+      </span>
+    </div>
+
+    <!-- =====================================================================
+         BENTO INTERIOR — LEFT COLUMN (Role, Scalloped Quote, Kivu Crest, Name)
+         ===================================================================== -->
+    <div
+      class="absolute top-[206px] left-[84px] w-[464px] h-[656px] flex flex-col justify-between z-20"
+    >
+      <!-- 1. Role Pill (Slide 49 Label style) + Coordinates Chip -->
+      <div class="flex items-center justify-between gap-3">
+        <span
+          class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full border-[2.5px] font-google-mono text-[16px] font-bold tracking-[0.08em] uppercase"
+          [style.background-color]="effectivePillBg()"
+          [style.color]="effectivePillText()"
+          style="border-color: #1e1e1e"
+        >
+          <span aria-hidden="true">{{ meta().icon }}</span>
+          <span>{{ roleTheme().pillLabel }}</span>
+        </span>
+
+        <span
+          class="font-google-mono text-[13px] font-medium px-3.5 py-1.5 rounded-full border-[2px]"
+          [style.background-color]="effectiveQuoteBg()"
+          [style.border-color]="palette().stroke"
+          [style.color]="palette().ink"
+        >
+          {{ meta().codeTag }}
+        </span>
+      </div>
+
+      <!-- 2. Scalloped Multi-Arch Quote Block (Slide 25 & Slide 28 Signature) -->
+      <div class="relative py-2 flex items-center justify-between gap-3 min-h-[246px]">
+        <!-- Left Scalloped 4-Arch Bracket -->
+        <svg
+          width="36"
+          height="228"
+          viewBox="0 0 36 228"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          class="shrink-0"
+        >
+          <path
+            d="M32 4C14 4 4 16 4 31C4 46 14 58 32 58C14 58 4 70 4 85.5C4 101 14 114 32 114C14 114 4 127 4 142.5C4 158 14 170 32 170C14 170 4 182 4 197C4 212 14 224 32 224"
+            [attr.stroke]="palette().ink"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <!-- Quote Card Interior -->
         <div
-          class="absolute left-full top-1/2 -translate-y-1/2 w-0 h-0 border-t-[15px] border-t-transparent border-b-[15px] border-b-transparent border-l-[20px] border-l-accent"
-          [style.border-left-color]="accentColor"
+          class="flex-1 rounded-[24px] px-6 py-6 border-[2px] relative"
+          [style.background-color]="effectiveQuoteBg()"
+          [style.border-color]="palette().stroke"
+        >
+          <p
+            class="font-bold tracking-[-0.015em] leading-[1.18] break-words"
+            style="
+              display: -webkit-box;
+              -webkit-box-orient: vertical;
+              line-clamp: 4;
+              -webkit-line-clamp: 4;
+              overflow: hidden;
+            "
+            [style.color]="palette().isDark ? '#F5F5F5' : '#1E1E1E'"
+            [style.font-size.px]="quoteFontSize()"
+          >
+            “{{ displayQuote() }}”
+          </p>
+        </div>
+
+        <!-- Right Scalloped 4-Arch Bracket -->
+        <svg
+          width="36"
+          height="228"
+          viewBox="0 0 36 228"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          class="shrink-0"
+        >
+          <path
+            d="M4 4C22 4 32 16 32 31C32 46 22 58 4 58C22 58 32 70 32 85.5C32 101 22 114 4 114C22 114 32 127 32 142.5C32 158 22 170 4 170C22 170 32 182 32 197C32 212 22 224 4 224"
+            [attr.stroke]="palette().ink"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <!-- 3. GDG Kivu Mountain-Wave-Dot Divider -->
+      <div class="flex items-center gap-4">
+        <div
+          class="h-[2px] flex-1"
+          [style.background-color]="palette().ink"
+          style="opacity: 0.22"
         ></div>
+        <app-kivu-crest
+          [width]="124"
+          [inkColor]="palette().ink"
+          [waveColor]="effectiveAccent()"
+        />
+        <div
+          class="h-[2px] flex-1"
+          [style.background-color]="palette().ink"
+          style="opacity: 0.22"
+        ></div>
+      </div>
+
+      <!-- 4. Participant Name & Mono Subtitle (Slide 05 Typography) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-block w-3 h-3 rounded-full border border-[#1E1E1E]"
+            [style.background-color]="effectiveAccent()"
+          ></span>
+          <span
+            class="font-google-mono text-[13px] font-semibold tracking-[0.14em] uppercase"
+            [style.color]="palette().muted"
+          >
+            {{ roleTheme().statementFr }}
+          </span>
+        </div>
+
+        <h2
+          class="font-bold tracking-[-0.02em] leading-[1.06] break-words"
+          style="
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            line-clamp: 2;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+          "
+          [style.font-size.px]="nameFontSizeClassic()"
+          [style.color]="palette().ink"
+        >
+          {{ displayName() }}
+        </h2>
+
+        <p
+          class="font-google-mono text-[19px] leading-[1.25] truncate"
+          [style.color]="palette().muted"
+        >
+          {{ displaySubtitle() }}
+        </p>
       </div>
     </div>
 
-    <!-- Nom + flèche -->
+    <!-- =====================================================================
+         BENTO INTERIOR — RIGHT COLUMN (Portrait Showcase + Halftone Trio)
+         ===================================================================== -->
+    <div class="absolute top-[206px] left-[580px] w-[414px] h-[656px] flex flex-col justify-between z-20">
+      <!-- Offset Architectural Accent Frame + Portrait -->
+      <div class="relative w-[414px] h-[564px]">
+        <!-- Solid Halftone Offset Plate -->
+        <div
+          class="absolute top-[12px] left-[12px] w-full h-full rounded-[30px] border-[2.5px]"
+          [style.background-color]="effectiveHalftone()"
+          style="border-color: #1e1e1e"
+        ></div>
 
-<div
-  class="absolute top-80 left-24 w-[286px] z-20 mt-4 ml-4 space-y-2 transition-all duration-500 ease-out delay-100"
-  [class.opacity-100]="uiState === 'templateVisible'"
-  [class.translate-x-0]="uiState === 'templateVisible'"
-  [class.opacity-0]="uiState !== 'templateVisible'"
-  [class.-translate-x-full]="uiState !== 'templateVisible'"
->
-  <!-- flex-wrap : chaque pastille est une boîte unique, jamais coupée sur deux lignes -->
-  <div class="flex flex-wrap items-center gap-1.5">
-    <span
-      class="inline-block max-w-full whitespace-normal break-words bg-secondary text-white px-3 py-1 rounded-md leading-tight font-semibold"
-      [ngClass]="fullName.length > 35 ? 'text-lg' : fullName.length > 20 ? 'text-xl' : 'text-2xl'"
-      [style.background-color]="secondaryColor"
-      >&#64;{{ fullName }}</span
-    >
+        <!-- Portrait Window -->
+        <div
+          class="relative w-full h-full rounded-[30px] border-[3px] overflow-hidden"
+          [style.background-color]="palette().surface"
+          style="border-color: #1e1e1e"
+        >
+          @if (previewImage(); as imgSrc) {
+            <img
+              [src]="imgSrc"
+              alt="Portrait du participant"
+              class="w-full h-full object-cover block"
+            />
+          } @else {
+            <app-kivu-portrait-placeholder
+              [accent]="effectiveAccent()"
+              [halftone]="effectiveHalftone()"
+              [pastel]="palette().pastel"
+              [ink]="palette().ink"
+              [dark]="palette().isDark"
+            />
+          }
 
-    <span
-      class="inline-block whitespace-nowrap text-2xl font-light text-text px-3 py-1 rounded-md leading-tight"
-      [ngClass]="{
-        'bg-white': generatorTheme === 'default',
-        'bg-gray-100': generatorTheme === 'white',
-      }"
-      >sera au :</span
-    >
-  </div>
-
-  <img
-    src="assets/arrow.png"
-    alt="Flèche"
-    class="w-32 h-48 object-contain -rotate-23 ml-10 block"
-  />
-</div>
-
-    <!-- Bloc d'informations DevFest -->
-    <div
-      class="absolute bottom-20 left-0 w-full flex flex-col items-center gap-4 z-10 transition-all duration-500 ease-out delay-150"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-y-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.translate-y-full]="uiState !== 'templateVisible'"
-    >
-      <div class="flex flex-col items-center justify-center h-24">
-        <img
-          [src]="logoUrl"
-          alt="Logo DevFest"
-          class="w-64 h-auto max-h-full object-contain block"
-        />
+          <!-- Corner Kivu Woven Stamp -->
+          <div
+            class="absolute bottom-4 right-4 px-3.5 py-1.5 rounded-full border-[2px] font-google-mono text-[12px] font-bold tracking-[0.1em] uppercase flex items-center gap-1.5"
+            style="background-color: #ffffff; border-color: #1e1e1e; color: #1e1e1e"
+          >
+            <span style="color: #ea4335">✳</span>
+            <span>KIVU '{{ editionYear().toString().slice(-2) }}</span>
+          </div>
+        </div>
       </div>
 
-      <div
-        class="flex py-4 rounded-2xl px-4 shadow-md border-2 border-accent h-20 w-[460px] items-center overflow-hidden"
-        [style.border-color]="accentColor"
-        [ngClass]="{
-          'bg-background': generatorTheme === 'default',
-          'bg-primary': generatorTheme === 'white',
-        }"
-      >
-        <!-- Date -->
-        <div class="flex-1 flex items-center gap-2 min-w-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="w-6 h-6 flex-shrink-0"
-          >
+      <!-- Below Portrait : Official Slide 14-17 Three Dots + Hashtag Chip -->
+      <div class="flex items-center justify-between pt-3 pr-1">
+        <!-- Three Outlined Halftone/Google Circles -->
+        <div class="flex items-center gap-3" aria-hidden="true">
+          <span
+            class="w-[42px] h-[42px] rounded-full border-[2.5px] block"
+            [style.background-color]="effectiveAccent()"
+            style="border-color: #1e1e1e"
+          ></span>
+          <span
+            class="w-[42px] h-[42px] rounded-full border-[2.5px] block"
+            [style.background-color]="effectiveHalftone()"
+            style="border-color: #1e1e1e"
+          ></span>
+          <span
+            class="w-[42px] h-[42px] rounded-full border-[2.5px] block"
+            [style.background-color]="palette().pastel"
+            style="border-color: #1e1e1e"
+          ></span>
+        </div>
+
+        <!-- Hashtag Pill -->
+        <span
+          class="font-google-mono text-[14px] font-semibold px-4 py-2 rounded-full border-[2px] truncate max-w-[258px]"
+          [style.background-color]="palette().surface"
+          [style.border-color]="palette().stroke"
+          [style.color]="palette().ink"
+        >
+          {{ hashtag() }}
+        </span>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         BOTTOM-LEFT BENTO EXTENSION : EVENT DATE & VENUE (Zero Truncation!)
+         ===================================================================== -->
+    <div
+      class="absolute top-[892px] left-[84px] w-[572px] h-[112px] z-20 border-t-[2px] pt-4 flex items-center gap-6"
+      [style.border-color]="palette().isDark ? 'rgba(255,255,255,0.16)' : 'rgba(30,30,30,0.16)'"
+    >
+      <!-- Date Column -->
+      <div class="flex items-start gap-3 min-w-[228px]">
+        <div
+          class="w-11 h-11 rounded-2xl border-[2px] flex items-center justify-center shrink-0"
+          [style.background-color]="effectiveQuoteBg()"
+          style="border-color: #1e1e1e; color: #1e1e1e"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
               d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
             />
           </svg>
-
-          <div class="flex flex-col min-w-0">
-            <p class="text-sm font-bold tracking-wider truncate">
-              {{ dateText }}
-            </p>
-            <p class="text-sm font-light truncate">10:30</p>
-          </div>
         </div>
+        <div class="min-w-0">
+          <p class="font-bold text-[18px] leading-[1.2]" [style.color]="palette().ink">
+            {{ dateText() }}
+          </p>
+          <p class="font-google-mono text-[13px] mt-0.5" [style.color]="palette().muted">
+            {{ startTimeText() }}
+          </p>
+        </div>
+      </div>
 
-        <div class="border-l border-text h-10 mx-2 flex-shrink-0"></div>
+      <div
+        class="w-[2px] h-12 shrink-0"
+        [style.background-color]="palette().isDark ? 'rgba(255,255,255,0.16)' : 'rgba(30,30,30,0.16)'"
+      ></div>
 
-        <!-- Lieu -->
-        <div class="flex-1 flex items-center gap-2 min-w-0">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="w-6 h-6 flex-shrink-0"
-          >
+      <!-- Venue Column (2-line wrap, never awkward cutoff) -->
+      <div class="flex items-start gap-3 flex-1 min-w-0">
+        <div
+          class="w-11 h-11 rounded-2xl border-[2px] flex items-center justify-center shrink-0"
+          [style.background-color]="effectiveQuoteBg()"
+          style="border-color: #1e1e1e; color: #1e1e1e"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -146,265 +456,384 @@
               d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
             />
           </svg>
-
-          <div class="flex flex-col min-w-0">
-            <p class="text-sm font-bold tracking-wider truncate">
-              {{ venueName }}
-            </p>
-            <p class="text-sm font-light truncate">
-              {{ locationText }}
-            </p>
-          </div>
         </div>
-      </div>
-
-      <!-- Hashtag -->
-      <div>
-        <p
-          class="text-sm font-semibold"
-          [ngClass]="{
-            'text-accent/90': generatorTheme !== 'white',
-            'text-text': generatorTheme === 'white',
-          }"
-        >
-          {{ hashtag }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Logo circulaire -->
-    <div
-      class="absolute bottom-27 bg-text left-15 w-28 h-28 rounded-full flex items-center justify-center shadow-lg z-30 transition-transform duration-300 ease-out delay-200"
-      [class.scale-100]="uiState === 'templateVisible'"
-      [class.scale-0]="uiState !== 'templateVisible'"
-    >
-      <img [src]="circularLogoUrl" alt="Logo DevFest" class="w-24 object-contain m-0 block" />
-    </div>
-
-    <!-- Photo de l'utilisateur -->
-    <div
-      class="absolute top-24 left-[425px] w-[286px] h-[392px] bg-gray-300 rounded-3xl shadow-2xl overflow-hidden flex items-center justify-center z-10 border-4 border-accent transition-transform duration-300 ease-in-out"
-      [style.border-color]="accentColor"
-      [class.scale-100]="uiState === 'imageVisible' || uiState === 'templateVisible'"
-      [class.scale-0]="!(uiState === 'imageVisible' || uiState === 'templateVisible')"
-    >
-      <img
-        [src]="previewImage"
-        alt="Aperçu de l'utilisateur"
-        class="w-full h-full object-cover block"
-      />
-    </div>
-  } @else {
-    <!-- Cadre décoratif -->
-    <img
-      [src]="frameUrl"
-      alt="Cadre de fond DevFest"
-      class="absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-300 ease-in"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-    />
-
-    <!-- Pastille titre -->
-    <div
-      class="absolute top-[63px] left-0 w-full flex justify-center z-20 transition-all duration-500 ease-out"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-y-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.-translate-y-full]="uiState !== 'templateVisible'"
-    >
-      <span
-        class="bg-white rounded-full px-12 py-2 text-[38px] leading-[48px] font-bold shadow-sm"
-        style="color: #f4511e"
-      >
-        DevFest Kivu
-      </span>
-    </div>
-
-    <!-- Bulle de citation -->
-    <div
-      class="absolute top-[206px] left-[108px] w-[257px] z-20 transition-all duration-500 ease-out"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-x-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.-translate-x-full]="uiState !== 'templateVisible'"
-    >
-      <span
-        class="absolute -top-[40px] left-2 text-[84px] leading-[84px] font-bold"
-        [style.color]="theme().main"
-      >
-        “
-      </span>
-
-      <div
-        class="relative flex items-center min-h-[140px] rounded-2xl px-7 py-5 shadow-md"
-        [style.background-color]="theme().main"
-      >
-        <p class="text-white italic text-[28px] leading-snug text-left break-words w-full">
-          "{{ quote || defaultQuote }}"
-        </p>
-
-        <div
-          class="absolute left-full top-1/2 -translate-y-1/2 w-0 h-0 border-t-[14px] border-t-transparent border-b-[14px] border-b-transparent border-l-[20px]"
-          [style.border-left-color]="theme().main"
-        ></div>
-      </div>
-    </div>
-
-    <!-- Illustration correspondant au rôle -->
-    <div
-      class="absolute top-[375px] left-[120px] w-[200px] h-[125px] flex items-center justify-center z-20 transition-all duration-500 ease-out delay-100"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-x-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.-translate-x-full]="uiState !== 'templateVisible'"
-    >
-      @if (roleIllustration(); as src) {
-        <img [src]="src" alt="" class="max-w-full max-h-full object-contain block" />
-      }
-    </div>
-
-    <!-- Photo de l'utilisateur -->
-    <div
-      class="absolute top-[140px] left-[408px] w-[330px] h-[354px] bg-gray-300 rounded-[22px] shadow-lg overflow-hidden flex items-center justify-center z-10 border-4 transition-transform duration-300 ease-in-out"
-      [style.border-color]="theme().main"
-      [class.scale-100]="uiState === 'imageVisible' || uiState === 'templateVisible'"
-      [class.scale-0]="!(uiState === 'imageVisible' || uiState === 'templateVisible')"
-    >
-      <img
-        [src]="previewImage"
-        alt="Aperçu de l'utilisateur"
-        class="w-full h-full object-cover block"
-      />
-    </div>
-
-    <!-- Nom entre accolades + pastille du rôle -->
-    <div
-      class="absolute top-[513px] left-[223px] w-[444px] flex items-start justify-between z-20 transition-all duration-500 ease-out delay-150"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-y-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.translate-y-full]="uiState !== 'templateVisible'"
-    >
-      <img src="assets/accolade_gauche.png" alt="" class="h-[76px] w-auto block flex-shrink-0" />
-
-      <div class="w-[370px] flex flex-col items-center">
-        <!-- Le nom peut occuper deux lignes au maximum. -->
-        <div class="h-[44px] w-full flex items-center justify-center overflow-hidden">
+        <div class="min-w-0">
           <p
-            class="w-full font-bold text-center leading-[1.05] break-words"
+            class="font-bold text-[16px] leading-[1.18] break-words"
             style="
-              color: #202124;
               display: -webkit-box;
               -webkit-box-orient: vertical;
               line-clamp: 2;
               -webkit-line-clamp: 2;
               overflow: hidden;
             "
-            [style.font-size.px]="nameFontSize"
+            [style.color]="palette().ink"
           >
-            {{ fullName }}
+            {{ venueText() }}
+          </p>
+          <p class="font-google-mono text-[13px] mt-0.5 truncate" [style.color]="palette().muted">
+            {{ locationText() }}
           </p>
         </div>
+      </div>
+    </div>
 
-        <span
-          class="inline-flex items-center justify-center min-w-[250px] rounded-full px-8 py-[10px] text-[26px] leading-[32px] font-bold tracking-wide"
-          style="color: #ffffff"
-          [style.background-color]="theme().pill"
+    <!-- =====================================================================
+         BOTTOM-RIGHT STEPPED CUTOUT : OFFICIAL GOOGLE DEVELOPER GROUPS LOCKUP
+         ===================================================================== -->
+    <div
+      class="absolute top-[940px] left-[718px] w-[312px] h-[88px] flex items-center justify-center z-20"
+    >
+      <app-gdg-lockup
+        [iconSize]="92"
+        [fontSize]="21"
+        [textColor]="palette().ink"
+        [stacked]="true"
+      />
+    </div>
+  } @else {
+    <!-- =======================================================================
+         LAYOUT 2 : KIVU COLLECTOR (T-Shirt Woven Frieze × Slide 47 Editorial)
+         ======================================================================= -->
+
+    <!-- Left Vertical Kivu Geometric Frieze Strip (Inspired by Official 2026 T-Shirt) -->
+    <div
+      class="absolute top-0 left-0 w-[108px] h-[1080px] z-20 border-r-[3px] overflow-hidden"
+      [style.background-color]="palette().isDark ? '#1B1811' : '#1E1E1E'"
+      [style.border-color]="palette().stroke"
+    >
+      <svg
+        width="108"
+        height="1080"
+        viewBox="0 0 108 1080"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="block"
+      >
+        <defs>
+          <pattern [attr.id]="'kivu-tshirt-frieze-' + uid" width="108" height="216" patternUnits="userSpaceOnUse">
+            <!-- Large Kivu Triangle 1 -->
+            <path
+              d="M14 18L92 62L14 106Z"
+              stroke="#FBBC04"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+            <path d="M28 44L62 62L28 80Z" fill="#FBBC04" />
+            <circle cx="84" cy="24" r="5" fill="#57CAFF" />
+            <circle cx="84" cy="100" r="5" fill="#EA4335" />
+
+            <!-- Inverted Kivu Diamond / Chevron 2 -->
+            <path
+              d="M94 122L18 166L94 210"
+              stroke="#FBBC04"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M58 144L84 166L58 188L32 166Z"
+              stroke="#34A853"
+              stroke-width="4.5"
+              stroke-linejoin="round"
+            />
+            <circle cx="58" cy="166" r="5.5" fill="#FBBC04" />
+          </pattern>
+        </defs>
+        <rect width="108" height="1080" [attr.fill]="'url(#kivu-tshirt-frieze-' + uid + ')'" />
+      </svg>
+    </div>
+
+    <!-- Top Badge Cluster (Slide 47 Connected Pills : Logo + Cloud Trio + GDG + 2026) -->
+    <div
+      class="absolute top-[46px] left-[146px] right-[46px] h-[126px] flex items-center justify-between z-20"
+    >
+      <div class="flex items-center gap-3">
+        <!-- Pill 1: DevFest Kivu 2026 Logo -->
+        <div
+          class="h-[116px] px-7 rounded-[28px] border-[3px] flex items-center justify-center"
+          [style.background-color]="palette().card"
+          [style.border-color]="palette().stroke"
         >
-          {{ theme().pillLabel }}
+          <app-kivu-devfest-logo
+            [height]="80"
+            [dark]="palette().isDark"
+            [braceColor]="effectiveAccent()"
+            [customUrl]="customLogoUrl()"
+          />
+        </div>
+
+        <!-- Pill 2: Stacked Scalloped Cloud + GDG Emblem (Slide 47 exact badge!) -->
+        <div class="flex flex-col justify-between h-[116px]">
+          <!-- Scalloped 3-lobe cloud -->
+          <svg
+            width="136"
+            height="50"
+            viewBox="0 0 136 50"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M26 3C36 3 44 9 47 17C51 9 59 3 68 3C77 3 85 9 89 17C92 9 100 3 110 3C123 3 133 13 133 25C133 37 123 47 110 47C100 47 92 41 89 33C85 41 77 47 68 47C59 47 51 41 47 33C44 41 36 47 26 47C13 47 3 37 3 25C3 13 13 3 26 3Z"
+              [attr.fill]="effectiveHalftone()"
+              stroke="#1E1E1E"
+              stroke-width="2.6"
+            />
+          </svg>
+
+          <!-- Circular GDG Pill -->
+          <div
+            class="h-[58px] px-5 rounded-full border-[2.6px] flex items-center justify-center"
+            style="background-color: #ffffff; border-color: #1e1e1e"
+          >
+            <app-gdg-lockup [iconSize]="68" [showLabel]="false" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Edition Stamp -->
+      <div
+        class="h-[116px] px-7 rounded-[28px] border-[3px] flex flex-col items-end justify-center"
+        [style.background-color]="effectiveAccent()"
+        style="border-color: #1e1e1e; color: #1e1e1e"
+      >
+        <span class="font-google-mono text-[13px] font-bold tracking-[0.18em] uppercase">
+          GDG KIVU
+        </span>
+        <span class="font-google-mono text-[52px] leading-none font-bold tracking-[0.02em]">
+          {{ editionYear() }}
         </span>
       </div>
-
-      <img src="assets/accolade_droite.png" alt="" class="h-[76px] w-auto block flex-shrink-0" />
     </div>
 
-    <!-- Carte date / lieu -->
+    <!-- Hero Portrait Showcase (Right Side, Magazine Scale) -->
+    <div class="absolute top-[204px] left-[534px] w-[496px] h-[640px] z-10">
+      <div
+        class="absolute top-[14px] left-[14px] w-full h-full rounded-[34px] border-[3px]"
+        [style.background-color]="effectiveAccent()"
+        style="border-color: #1e1e1e"
+      ></div>
+
+      <div
+        class="relative w-full h-full rounded-[34px] border-[3px] overflow-hidden"
+        [style.background-color]="palette().card"
+        style="border-color: #1e1e1e"
+      >
+        @if (previewImage(); as imgSrc) {
+          <img
+            [src]="imgSrc"
+            alt="Portrait du participant"
+            class="w-full h-full object-cover block"
+          />
+        } @else {
+          <app-kivu-portrait-placeholder
+            [accent]="effectiveAccent()"
+            [halftone]="effectiveHalftone()"
+            [pastel]="palette().pastel"
+            [ink]="palette().ink"
+            [dark]="palette().isDark"
+          />
+        }
+
+        <!-- Role Badge Pinned Top-Right of Portrait -->
+        <div
+          class="absolute top-5 right-5 px-5 py-2 rounded-full border-[2.5px] font-google-mono text-[15px] font-bold tracking-[0.08em] uppercase"
+          [style.background-color]="effectivePillBg()"
+          [style.color]="effectivePillText()"
+          style="border-color: #1e1e1e"
+        >
+          {{ meta().icon }} {{ roleTheme().pillLabel }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlapping Left Editorial Cards (Slide 47 Asymmetric Overlap!) -->
     <div
-      class="absolute top-[643px] left-[223px] w-[493px] h-[81px] z-10 flex items-center px-5 bg-white border-2 rounded-2xl shadow-sm overflow-hidden transition-all duration-500 ease-out delay-150"
-      [style.border-color]="theme().main"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.translate-y-0]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-      [class.translate-y-full]="uiState !== 'templateVisible'"
+      class="absolute top-[224px] left-[146px] w-[436px] h-[616px] z-20 flex flex-col justify-between"
+    >
+      <!-- Card A : Statement / Quote Box -->
+      <div class="relative">
+        <div
+          class="absolute top-[10px] left-[10px] w-full h-full rounded-[28px] border-[2.5px]"
+          [style.background-color]="effectiveHalftone()"
+          style="border-color: #1e1e1e"
+        ></div>
+        <div
+          class="relative rounded-[28px] border-[3px] p-7 flex flex-col justify-between min-h-[322px]"
+          [style.background-color]="palette().card"
+          [style.border-color]="palette().stroke"
+        >
+          <div class="flex items-center justify-between">
+            <span
+              class="font-google-mono text-[13px] font-bold tracking-[0.14em] uppercase px-3 py-1 rounded-full border-[2px]"
+              [style.background-color]="effectiveQuoteBg()"
+              [style.border-color]="palette().stroke"
+              [style.color]="palette().ink"
+            >
+              {{ roleTheme().statementFr }}
+            </span>
+            <!-- Pixelated # Icon (Slide 16/28) -->
+            <span class="font-google-mono text-[26px] font-bold" [style.color]="effectiveAccent()">
+              //
+            </span>
+          </div>
+
+          <p
+            class="font-bold tracking-[-0.015em] leading-[1.16] break-words my-4"
+            style="
+              display: -webkit-box;
+              -webkit-box-orient: vertical;
+              line-clamp: 4;
+              -webkit-line-clamp: 4;
+              overflow: hidden;
+            "
+            [style.color]="palette().ink"
+            [style.font-size.px]="quoteFontSize()"
+          >
+            “{{ displayQuote() }}”
+          </p>
+
+          <div class="flex items-center justify-between pt-2 border-t border-current/15">
+            <app-kivu-crest
+              [width]="108"
+              [inkColor]="palette().ink"
+              [waveColor]="effectiveAccent()"
+            />
+            <span class="font-google-mono text-[12px] font-semibold" [style.color]="palette().muted">
+              BUKAVU • RDC
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card B : Participant Identity + T-Shirt Technical Bar -->
+      <div
+        class="rounded-[28px] border-[3px] p-7 space-y-3"
+        [style.background-color]="palette().card"
+        [style.border-color]="palette().stroke"
+      >
+        <h2
+          class="font-bold tracking-[-0.02em] leading-[1.06] break-words"
+          style="
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            line-clamp: 2;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+          "
+          [style.font-size.px]="nameFontSizeBold()"
+          [style.color]="palette().ink"
+        >
+          {{ displayName() }}
+        </h2>
+
+        <p
+          class="font-google-mono text-[18px] leading-[1.25] truncate"
+          [style.color]="palette().muted"
+        >
+          {{ displaySubtitle() }}
+        </p>
+
+        <!-- T-Shirt Signature Technical Bar : [🌐] < > // Google Developer Groups -->
+        <div
+          class="pt-3 border-t flex items-center justify-between"
+          [style.border-color]="palette().isDark ? 'rgba(255,255,255,0.15)' : 'rgba(30,30,30,0.14)'"
+        >
+          <span class="font-google-mono text-[14px] font-bold tracking-wider" [style.color]="palette().ink">
+            [🌐] &lt;&gt; //
+          </span>
+          <span class="font-google-mono text-[13px] font-semibold truncate max-w-[240px]" [style.color]="effectiveAccent()">
+            {{ hashtag() }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width Metadata Strip -->
+    <div
+      class="absolute top-[882px] left-[146px] right-[46px] h-[142px] rounded-[28px] border-[3px] px-7 flex items-center justify-between gap-6 z-20"
+      [style.background-color]="palette().card"
+      [style.border-color]="palette().stroke"
     >
       <!-- Date -->
-      <div class="flex-1 flex items-center gap-2 min-w-0">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          class="w-6 h-6 flex-shrink-0"
+      <div class="flex items-center gap-3.5 min-w-[230px]">
+        <div
+          class="w-12 h-12 rounded-2xl border-[2px] flex items-center justify-center shrink-0"
+          [style.background-color]="effectiveAccent()"
+          style="border-color: #1e1e1e; color: #1e1e1e"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
-          />
-        </svg>
-
-        <div class="flex flex-col min-w-0">
-          <p class="text-sm font-bold tracking-wider truncate">
-            {{ dateText }}
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
+            />
+          </svg>
+        </div>
+        <div>
+          <p class="font-google-mono text-[11px] uppercase tracking-[0.16em] font-bold" [style.color]="palette().muted">
+            DATE
           </p>
-          <p class="text-sm font-light truncate">10:30</p>
+          <p class="font-bold text-[19px] leading-tight" [style.color]="palette().ink">
+            {{ dateText() }}
+          </p>
+          <p class="font-google-mono text-[13px]" [style.color]="palette().muted">
+            {{ startTimeText() }}
+          </p>
         </div>
       </div>
 
-      <div class="border-l border-text h-10 mx-2 flex-shrink-0"></div>
-
-      <!-- Lieu -->
-      <div class="flex-1 flex items-center gap-2 min-w-0">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke-width="1.5"
-          stroke="currentColor"
-          class="w-6 h-6 flex-shrink-0"
+      <!-- Venue -->
+      <div class="flex items-center gap-3.5 flex-1 min-w-0">
+        <div
+          class="w-12 h-12 rounded-2xl border-[2px] flex items-center justify-center shrink-0"
+          [style.background-color]="effectiveHalftone()"
+          style="border-color: #1e1e1e; color: #1e1e1e"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
-          />
-        </svg>
-
-        <div class="flex flex-col min-w-0">
-          <p class="text-sm font-bold tracking-wider truncate">
-            {{ venueName }}
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
+            />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="font-google-mono text-[11px] uppercase tracking-[0.16em] font-bold" [style.color]="palette().muted">
+            LIEU
           </p>
-          <p class="text-sm font-light truncate">
-            {{ locationText }}
+          <p
+            class="font-bold text-[17px] leading-[1.18] break-words"
+            style="
+              display: -webkit-box;
+              -webkit-box-orient: vertical;
+              line-clamp: 2;
+              -webkit-line-clamp: 2;
+              overflow: hidden;
+            "
+            [style.color]="palette().ink"
+          >
+            {{ venueText() }}
+          </p>
+          <p class="font-google-mono text-[13px] truncate" [style.color]="palette().muted">
+            {{ locationText() }}
           </p>
         </div>
       </div>
-    </div>
 
-    <!-- Hashtag -->
-    <div
-      class="absolute top-[734px] left-0 w-full text-center z-10 transition-all duration-500 ease-out delay-200"
-      [class.opacity-100]="uiState === 'templateVisible'"
-      [class.opacity-0]="uiState !== 'templateVisible'"
-    >
-      <p class="text-[17px] leading-[24px] font-bold" [style.color]="theme().main">
-        {{ hashtag }}
-      </p>
-    </div>
-
-    <!-- Logo circulaire -->
-    <div
-      class="absolute top-[610px] left-[74px] w-[130px] h-[130px] bg-text rounded-full flex items-center justify-center shadow-lg z-30 transition-transform duration-300 ease-out delay-200"
-      [class.scale-100]="uiState === 'templateVisible'"
-      [class.scale-0]="uiState !== 'templateVisible'"
-    >
-      <img [src]="circularLogoUrl" alt="Logo DevFest" class="w-[112px] object-contain m-0 block" />
+      <!-- Official GDG Lockup -->
+      <div class="shrink-0 pl-2">
+        <app-gdg-lockup
+          [iconSize]="76"
+          [fontSize]="18"
+          [textColor]="palette().ink"
+          [stacked]="true"
+          [compact]="true"
+        />
+      </div>
     </div>
   }
 </div>

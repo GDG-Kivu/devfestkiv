@@ -55,18 +55,45 @@ import { DpTemplateConfig } from '../../../../../event/models/event.model';
                 </div>
 
                 <div>
-                  <label class="block text-xs font-semibold text-gray-700 mb-1">Thème de Couleur Principal</label>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Ambiance Chromatique 2026 par défaut</label>
                   <select
                     name="theme"
                     [(ngModel)]="config.theme"
                     class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#EA4335]/40"
                   >
-                    <option value="yellow">Jaune Google (#FBBC04)</option>
-                    <option value="blue">Bleu Google (#4285F4)</option>
-                    <option value="green">Vert Google (#34A853)</option>
-                    <option value="red">Rouge Google (#EA4335)</option>
-                    <option value="default">Par défaut (Sombre / DevFest)</option>
-                    <option value="white">Minimaliste Clair (Blanc)</option>
+                    <option value="offwhite">Ivoire 2026 — Deck Officiel Google (#F0F0F0)</option>
+                    <option value="yellow">Or du Kivu — Pastel Yellow (#FFE7A5)</option>
+                    <option value="blue">Lac Kivu — Pastel Blue (#C3ECF6)</option>
+                    <option value="green">Kahuzi Vert — Pastel Green (#CCF6C5)</option>
+                    <option value="red">Nyiragongo — Pastel Red (#F8D8D8)</option>
+                    <option value="obsidian">Obsidienne Kivu — Édition T-Shirt Noir (#141414)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Architecture d'Affiche par défaut</label>
+                  <select
+                    name="badgeLayout"
+                    [(ngModel)]="config.badgeLayout"
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#EA4335]/40"
+                  >
+                    <option value="classic">Bento 2026 (Deck Google à encoches)</option>
+                    <option value="bold">Kivu Collector (Frise T-Shirt &amp; Affiche)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Trame &amp; Texture du Kivu</label>
+                  <select
+                    name="textureMode"
+                    [(ngModel)]="config.textureMode"
+                    class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#EA4335]/40"
+                  >
+                    <option value="woven">Tissage Kivu (Losanges &amp; Sommets)</option>
+                    <option value="subtle">Grain Subtil</option>
+                    <option value="clean">Épuré (Sans trame)</option>
                   </select>
                 </div>
               </div>
@@ -324,17 +351,19 @@ export class DpTemplateModalComponent implements OnInit {
   newQuoteInput = '';
 
   config: DpTemplateConfig = {
-    frameUrl: 'assets/dp-layout.png',
-    theme: 'yellow',
+    frameUrl: '',
+    theme: 'offwhite',
     badgeLayout: 'classic',
-    defaultQuote: "DevFest Kivu, j'arrive !",
-    hashtag: '#DevFestKivu #GDGKivu',
+    textureMode: 'woven',
+    defaultQuote: 'Ship fast. Build bold. Meet me at DevFest Kivu.',
+    hashtag: '#DevFestKivu2026 #GDGKivu',
     suggestedQuotes: [
-      'Coder est ma passion.',
-      "DevFest Kivu, j'arrive !",
-      'Prêt à networker et innover.',
-      'Talk is cheap. Show me the code.',
-      'Building the future, one line at a time.',
+      'Ship fast. Build bold. Meet me at DevFest Kivu.',
+      'From Kivu to production.',
+      'Less hype, more shipped code.',
+      'Building in the Agentic Era — live from Bukavu.',
+      "Commit. Push. Connect. DevFest Kivu '26.",
+      "L'ère de l'IA se construit aussi à Bukavu.",
     ],
   };
 

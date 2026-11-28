@@ -104,6 +104,7 @@ export interface DpTemplateConfig {
   location?: string;
   frameUrl?: string;
   badgeLayout?: string;
+  textureMode?: 'woven' | 'subtle' | 'clean';
   primaryColor?: string;
   secondaryColor?: string;
   defaultQuote?: string;

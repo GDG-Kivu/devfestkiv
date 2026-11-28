@@ -1,94 +1,365 @@
-<div id="dp-capture-zone-profile"
-  class="relative w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden flex items-center justify-center border-2 border-gray-200">
-  <!-- COUCHE 1 (z-0) : La photo (pop-in) -->
-  @if (previewImage) {
-  <img [src]="previewImage" alt=""
-    class="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-300 ease-out scale-100" />
-  } @else {
-  <div class="absolute inset-0 flex items-center justify-center text-gray-300 bg-gray-50">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-      aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-        d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7M7 13l3-3 2 2 4-4 3 3" />
+<div
+  id="dp-capture-zone-profile"
+  data-capture-zone="profile"
+  class="relative w-[1080px] h-[1080px] overflow-hidden select-none"
+  [style.background-color]="palette().surface"
+  [style.color]="palette().ink"
+>
+  <!-- =======================================================================
+       STYLE 1 : ANNEAU DEVFEST 2026 ('classic')
+       Designed for both square posts AND circular crops (LinkedIn, X, WhatsApp, GitHub)
+       ======================================================================= -->
+  @if (profileStyle() === 'classic') {
+    <!-- Outer Textured Kivu Mat (visible in square view, cleanly cropped in circular avatars) -->
+    @if (textureMode() !== 'clean') {
+      <svg
+        class="absolute inset-0 w-full h-full z-0 pointer-events-none"
+        viewBox="0 0 1080 1080"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern [attr.id]="'avatar-kivu-mat-' + uid" width="96" height="96" patternUnits="userSpaceOnUse">
+            <path
+              d="M48 8L88 48L48 88L8 48Z"
+              [attr.stroke]="palette().ink"
+              stroke-opacity="0.1"
+              stroke-width="1.8"
+            />
+            <circle cx="48" cy="48" r="3" [attr.fill]="palette().accent" fill-opacity="0.24" />
+          </pattern>
+        </defs>
+        <rect width="1080" height="1080" [attr.fill]="'url(#avatar-kivu-mat-' + uid + ')'" />
+      </svg>
+    }
+
+    <!-- Circular Portrait Window (Center 540,540 — r=446 => 892x892px) -->
+    <div
+      class="absolute top-[94px] left-[94px] w-[892px] h-[892px] rounded-full overflow-hidden z-10 border-[4px]"
+      style="border-color: #1e1e1e"
+    >
+      @if (previewImage(); as imgSrc) {
+        <img [src]="imgSrc" alt="" class="w-full h-full object-cover block" />
+      } @else {
+        <app-kivu-portrait-placeholder
+          [accent]="palette().accent"
+          [halftone]="palette().halftone"
+          [pastel]="palette().pastel"
+          [ink]="palette().ink"
+          [dark]="palette().isDark"
+        />
+      }
+    </div>
+
+    <!-- Precision 4-Color Google DevFest 2026 Segmented Ring + Kivu Mountain Ticks -->
+    <svg
+      class="absolute inset-0 w-[1080px] h-[1080px] z-20 pointer-events-none"
+      viewBox="0 0 1080 1080"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <!-- Outer & inner architectural ring guide -->
+      <circle
+        cx="540"
+        cy="540"
+        r="508"
+        [attr.stroke]="palette().stroke"
+        stroke-width="3"
+        stroke-dasharray="10 10"
+        stroke-opacity="0.35"
+      />
+
+      <!-- 4 Segmented Thick Google Color Arcs (Radius 472, Stroke 34, Outlined) -->
+      <!-- Top-Left Blue Arc -->
+      <path
+        d="M 206 206 A 472 472 0 0 1 510 69"
+        stroke="#1E1E1E"
+        stroke-width="40"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 206 206 A 472 472 0 0 1 510 69"
+        stroke="#4285F4"
+        stroke-width="32"
+        stroke-linecap="round"
+      />
+
+      <!-- Top-Right Red Arc -->
+      <path
+        d="M 570 69 A 472 472 0 0 1 874 206"
+        stroke="#1E1E1E"
+        stroke-width="40"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 570 69 A 472 472 0 0 1 874 206"
+        stroke="#EA4335"
+        stroke-width="32"
+        stroke-linecap="round"
+      />
+
+      <!-- Bottom-Right Green Arc -->
+      <path
+        d="M 976 356 A 472 472 0 0 1 840 904"
+        stroke="#1E1E1E"
+        stroke-width="40"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 976 356 A 472 472 0 0 1 840 904"
+        stroke="#34A853"
+        stroke-width="32"
+        stroke-linecap="round"
+      />
+
+      <!-- Bottom-Left Yellow/Theme Arc -->
+      <path
+        d="M 240 904 A 472 472 0 0 1 104 356"
+        stroke="#1E1E1E"
+        stroke-width="40"
+        stroke-linecap="round"
+      />
+      <path
+        d="M 240 904 A 472 472 0 0 1 104 356"
+        [attr.stroke]="palette().accent"
+        stroke-width="32"
+        stroke-linecap="round"
+      />
+
+      <!-- Halftone Accent Dots on Ring -->
+      <circle cx="144" cy="280" r="18" [attr.fill]="palette().halftone" stroke="#1E1E1E" stroke-width="3.5" />
+      <circle cx="936" cy="280" r="18" fill="#57CAFF" stroke="#1E1E1E" stroke-width="3.5" />
     </svg>
-  </div>
-  }
 
-  <!-- COUCHE 2 (z-10) : Le masque (fondu) -->
-  <div class="absolute inset-0 z-10 transition-opacity duration-300 ease-out delay-100"
-    [class.opacity-100]="uiState === 'templateVisible'" [class.opacity-0]="uiState !== 'templateVisible'"
-    [style.background]="
-      'radial-gradient(circle, transparent 60%, ' +
-      (profileTheme === 'yellow'
-        ? 'rgba(245, 158, 11, 0.8)'
-        : profileTheme === 'blue'
-        ? 'rgba(59, 130, 246, 0.8)'
-        : profileTheme === 'green'
-        ? 'rgba(34, 197, 94, 0.8)'
-        : 'rgba(239, 68, 68, 0.8)') +
-      ' 95%)'
-    "></div>
+    <!-- Top Pill Crest (Safely inside inscribed circle: y=42) -->
+    <div class="absolute top-[42px] left-0 w-full flex justify-center z-30">
+      <div
+        class="px-8 py-3.5 rounded-full border-[3.5px] flex items-center gap-4"
+        [style.background-color]="palette().card"
+        style="border-color: #1e1e1e"
+      >
+        <app-kivu-devfest-logo
+          [height]="58"
+          [dark]="palette().isDark"
+          [braceColor]="palette().accent"
+        />
+        <span
+          class="font-google-mono text-[22px] font-bold px-3.5 py-1 rounded-full border-[2px]"
+          [style.background-color]="palette().accent"
+          style="border-color: #1e1e1e; color: #1e1e1e"
+        >
+          {{ year() }}
+        </span>
+      </div>
+    </div>
 
-  <!-- COUCHE 3 (z-20) : Les cadres (animations agressives) -->
-  @if (profileStyle === 'classic') {
-  <img src="assets/border.png" alt="Cadre décoratif"
-    class="absolute inset-0 w-full h-full object-contain z-20 transition-all duration-500 ease-out delay-200"
-    [class.opacity-100]="uiState === 'templateVisible'" [class.scale-100]="uiState === 'templateVisible'"
-    [class.rotate-0]="uiState === 'templateVisible'" [class.opacity-0]="uiState !== 'templateVisible'"
-    [class.scale-50]="uiState !== 'templateVisible'" [class.-rotate-45]="uiState !== 'templateVisible'" />
+    <!-- Bottom Identity Pill (Safely inside inscribed circle: bottom=52) -->
+    <div class="absolute bottom-[52px] left-0 w-full flex flex-col items-center gap-2.5 z-30">
+      @if (displayName()) {
+        <div
+          class="max-w-[680px] px-10 py-3.5 rounded-full border-[3.5px] text-center"
+          [style.background-color]="palette().isDark ? '#FBBC04' : '#1E1E1E'"
+          [style.color]="palette().isDark ? '#141414' : '#FFFFFF'"
+          style="border-color: #1e1e1e"
+        >
+          <p
+            class="font-bold leading-tight truncate"
+            [style.font-size.px]="nameFontSize()"
+          >
+            {{ displayName() }}
+          </p>
+        </div>
+      }
+
+      <div
+        class="px-6 py-2 rounded-full border-[2.5px] flex items-center gap-3"
+        style="background-color: #ffffff; border-color: #1e1e1e; color: #1e1e1e"
+      >
+        <app-gdg-lockup [iconSize]="44" [showLabel]="false" />
+        <span class="font-google-mono text-[16px] font-bold tracking-[0.12em] uppercase">
+          GDG KIVU • #DEVFEST{{ year() }}
+        </span>
+      </div>
+    </div>
+  } @else if (profileStyle() === 'kivu') {
+    <!-- =====================================================================
+         STYLE 2 : COURONNE KIVU ('kivu')
+         Woven Kivu geometric border + 3 volcanic peaks crown + portrait
+         ===================================================================== -->
+    <!-- Full Portrait Base inside Woven Kivu Frame -->
+    <div
+      class="absolute inset-[68px] rounded-[64px] overflow-hidden border-[4px] z-10"
+      style="border-color: #1e1e1e"
+    >
+      @if (previewImage(); as imgSrc) {
+        <img [src]="imgSrc" alt="" class="w-full h-full object-cover block" />
+      } @else {
+        <app-kivu-portrait-placeholder
+          [accent]="palette().accent"
+          [halftone]="palette().halftone"
+          [pastel]="palette().pastel"
+          [ink]="palette().ink"
+          [dark]="palette().isDark"
+        />
+      }
+    </div>
+
+    <!-- Top & Bottom Woven Kivu Frieze Bars -->
+    <svg
+      class="absolute inset-0 w-[1080px] h-[1080px] z-20 pointer-events-none"
+      viewBox="0 0 1080 1080"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <pattern [attr.id]="'kivu-crown-band-' + uid" width="180" height="68" patternUnits="userSpaceOnUse">
+          <path
+            d="M10 56L45 16L80 56H10ZM96 56L131 16L166 56H96Z"
+            [attr.stroke]="palette().ink"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M6 34L45 10L88 38L131 10L174 34"
+            [attr.stroke]="palette().accent"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="88" cy="16" r="5" fill="#EA4335" />
+        </pattern>
+      </defs>
+      <rect x="96" y="6" width="888" height="58" [attr.fill]="'url(#kivu-crown-band-' + uid + ')'" />
+      <rect x="96" y="1016" width="888" height="58" [attr.fill]="'url(#kivu-crown-band-' + uid + ')'" />
+    </svg>
+
+    <!-- Top Kivu Badge -->
+    <div class="absolute top-[40px] left-0 w-full flex justify-center z-30">
+      <div
+        class="px-8 py-3 rounded-[24px] border-[3.5px] flex items-center gap-4"
+        [style.background-color]="palette().card"
+        style="border-color: #1e1e1e"
+      >
+        <app-kivu-devfest-logo
+          [height]="56"
+          [dark]="palette().isDark"
+          [braceColor]="palette().accent"
+        />
+      </div>
+    </div>
+
+    <!-- Bottom Kivu Crest + Name Card -->
+    <div class="absolute bottom-[44px] left-0 w-full flex justify-center z-30">
+      <div
+        class="px-9 py-4 rounded-[28px] border-[3.5px] flex items-center gap-5 max-w-[820px]"
+        [style.background-color]="palette().card"
+        style="border-color: #1e1e1e"
+      >
+        <app-kivu-crest
+          [width]="98"
+          [inkColor]="palette().ink"
+          [waveColor]="palette().accent"
+        />
+        <div class="min-w-0">
+          @if (displayName()) {
+            <p
+              class="font-bold leading-tight truncate"
+              [style.font-size.px]="nameFontSize()"
+              [style.color]="palette().ink"
+            >
+              {{ displayName() }}
+            </p>
+          } @else {
+            <p class="font-bold text-[30px] leading-tight" [style.color]="palette().ink">
+              DevFest Kivu {{ year() }}
+            </p>
+          }
+          <p class="font-google-mono text-[15px] font-semibold tracking-[0.12em] uppercase" [style.color]="palette().muted">
+            BUKAVU • GDG KIVU {{ year() }}
+          </p>
+        </div>
+      </div>
+    </div>
   } @else {
-  <div
-    class="absolute top-4 left-4 w-16 h-8 rounded-tl-xl border-t-4 border-l-4 z-20 transition-all duration-500 ease-out delay-200"
-    [ngClass]="{
-      'border-amber-500': profileTheme === 'yellow',
-      'border-blue-500': profileTheme === 'blue',
-      'border-green-500': profileTheme === 'green',
-      'border-red-500': profileTheme === 'red'
-    }" [class.opacity-100]="uiState === 'templateVisible'" [class.translate-x-0]="uiState === 'templateVisible'"
-    [class.translate-y-0]="uiState === 'templateVisible'" [class.opacity-0]="uiState !== 'templateVisible'"
-    [class.-translate-x-8]="uiState !== 'templateVisible'" [class.-translate-y-8]="uiState !== 'templateVisible'"></div>
-  <div
-    class="absolute bottom-4 right-4 w-16 h-8 rounded-br-xl border-b-4 border-r-4 z-20 transition-all duration-500 ease-out delay-200"
-    [ngClass]="{
-      'border-amber-500': profileTheme === 'yellow',
-      'border-blue-500': profileTheme === 'blue',
-      'border-green-500': profileTheme === 'green',
-      'border-red-500': profileTheme === 'red'
-    }" [class.opacity-100]="uiState === 'templateVisible'" [class.translate-x-0]="uiState === 'templateVisible'"
-    [class.translate-y-0]="uiState === 'templateVisible'" [class.opacity-0]="uiState !== 'templateVisible'"
-    [class.translate-x-8]="uiState !== 'templateVisible'" [class.translate-y-8]="uiState !== 'templateVisible'"></div>
-  }
+    <!-- =====================================================================
+         STYLE 3 : ÉQUERRES GDG ('minimalist')
+         Clean DevFest 2026 architectural brackets + subtle GDG mono tag
+         ===================================================================== -->
+    <div class="absolute inset-0 z-0">
+      @if (previewImage(); as imgSrc) {
+        <img [src]="imgSrc" alt="" class="w-full h-full object-cover block" />
+      } @else {
+        <app-kivu-portrait-placeholder
+          [accent]="palette().accent"
+          [halftone]="palette().halftone"
+          [pastel]="palette().pastel"
+          [ink]="palette().ink"
+          [dark]="palette().isDark"
+        />
+      }
+    </div>
 
-  <!-- COUCHE 4 (z-30) : Les badges (slide-in) -->
-  <div class="absolute top-4 left-0 w-full flex justify-center z-30 transition-all duration-500 ease-out delay-300"
-    [class.opacity-100]="uiState === 'templateVisible'" [class.translate-y-0]="uiState === 'templateVisible'"
-    [class.opacity-0]="uiState !== 'templateVisible'" [class.-translate-y-20]="uiState !== 'templateVisible'">
-    <span class="bg-white border border-gray-300 px-3 py-1 rounded-full md:text-base font-semibold shadow text-sm"
-      [ngClass]="{
-        'text-amber-600': profileTheme === 'yellow',
-        'text-blue-600': profileTheme === 'blue',
-        'text-green-600': profileTheme === 'green',
-        'text-red-600': profileTheme === 'red'
-      }">
-      DevFest Kivu
-    </span>
-  </div>
-  <!-- NOUVELLE ANIMATION : Le nom glisse depuis le bas -->
-  <div class="absolute bottom-6 left-0 w-full flex justify-center z-30 transition-all duration-500 ease-out delay-400"
-    [class.opacity-100]="uiState === 'templateVisible' && fullName"
-    [class.translate-y-0]="uiState === 'templateVisible' && fullName"
-    [class.opacity-0]="uiState !== 'templateVisible' || !fullName"
-    [class.translate-y-20]="uiState !== 'templateVisible' || !fullName">
-    <span class="inline-block max-w-[90%] whitespace-normal break-words text-center leading-tight text-white px-4 py-1 rounded-full text-lg font-semibold"
-      [class.text-sm]="fullName.length > 20 && fullName.length <= 35"
-      [class.text-xs]="fullName.length > 35"
-      [ngClass]="{
-        'bg-amber-600': profileTheme === 'yellow',
-        'bg-blue-600': profileTheme === 'blue',
-        'bg-green-600': profileTheme === 'green',
-        'bg-red-600': profileTheme === 'red'
-      }">
-      {{ fullName }}
-    </span>
-  </div>
+    <!-- Architectural Corner Brackets (Safe inside both square & circle) -->
+    <svg
+      class="absolute inset-0 w-[1080px] h-[1080px] z-20 pointer-events-none"
+      viewBox="0 0 1080 1080"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <!-- Hairline circle guide -->
+      <circle cx="540" cy="540" r="478" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2.5" />
+      <!-- Top-Left & Bottom-Right Brackets -->
+      <path
+        d="M84 236V116C84 98 98 84 116 84H236"
+        [attr.stroke]="palette().accent"
+        stroke-width="14"
+        stroke-linecap="round"
+      />
+      <path
+        d="M996 844V964C996 982 982 996 964 996H844"
+        [attr.stroke]="palette().accent"
+        stroke-width="14"
+        stroke-linecap="round"
+      />
+    </svg>
+
+    <!-- Top Compact Pill -->
+    <div class="absolute top-[64px] left-0 w-full flex justify-center z-30">
+      <div
+        class="px-6 py-2.5 rounded-full border-[3px] flex items-center gap-3"
+        style="background-color: #ffffff; border-color: #1e1e1e; color: #1e1e1e"
+      >
+        <app-gdg-lockup [iconSize]="46" [showLabel]="false" />
+        <span class="font-bold text-[22px] tracking-tight">DevFest Kivu</span>
+        <span
+          class="font-google-mono text-[16px] font-bold px-2.5 py-0.5 rounded-full"
+          [style.background-color]="palette().accent"
+        >
+          '{{ year().toString().slice(-2) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Bottom Minimalist Pill -->
+    @if (displayName()) {
+      <div class="absolute bottom-[74px] left-0 w-full flex justify-center z-30">
+        <div
+          class="max-w-[700px] px-9 py-3 rounded-full border-[3px] flex items-center gap-3"
+          style="background-color: #1e1e1e; border-color: #ffffff; color: #ffffff"
+        >
+          <span
+            class="w-3.5 h-3.5 rounded-full shrink-0"
+            [style.background-color]="palette().accent"
+          ></span>
+          <span class="font-bold truncate" [style.font-size.px]="nameFontSize()">
+            {{ displayName() }}
+          </span>
+        </div>
+      </div>
+    }
+  }
 </div>
