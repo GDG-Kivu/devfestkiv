@@ -407,9 +407,12 @@
               </div>
             </div>
 
-            <!-- Texture Culturelle Kivu -->
+            <!-- Motif d'arrière-plan -->
             <div>
-              <span class="block text-xs font-bold text-[#1E1E1E] mb-2">Trame &amp; Texture du Kivu</span>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#1E1E1E]">Motif d’arrière-plan</span>
+                <span class="font-google-mono text-[10px] text-[#4E5965]">Fond du visuel</span>
+              </div>
               <div class="grid grid-cols-3 gap-2">
                 <button
                   type="button"
@@ -433,7 +436,7 @@
                   [class.border-gray-200]="textureMode() !== 'subtle'"
                   [class.text-[#1E1E1E]]="textureMode() !== 'subtle'"
                 >
-                  Grain Subtil
+                  Points DevFest
                 </button>
                 <button
                   type="button"
@@ -445,44 +448,38 @@
                   [class.border-gray-200]="textureMode() !== 'clean'"
                   [class.text-[#1E1E1E]]="textureMode() !== 'clean'"
                 >
-                  Épuré
+                  Uni
                 </button>
               </div>
             </div>
 
-            <!-- Sélecteur de rôle (Admin uniquement) -->
-            @if (roleService.isLoadingProfile()) {
-              <div class="h-14 rounded-xl bg-gray-100 animate-pulse" aria-hidden="true"></div>
-            } @else if (roleService.isAdmin()) {
-              <div class="pt-3 border-t border-gray-200 space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-[#1E1E1E]">Rôle officiel sur le badge</span>
-                  <span
-                    class="font-google-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[#CCF6C5] text-[#1E1E1E] font-bold border border-[#1E1E1E]"
-                  >
-                    ADMIN GDG
-                  </span>
-                </div>
-                <div role="radiogroup" aria-label="Type de badge" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  @for (r of roles; track r) {
-                    <button
-                      type="button"
-                      role="radio"
-                      [attr.aria-checked]="selectedRole() === r"
-                      (click)="selectRole(r)"
-                      class="py-2 px-2 rounded-xl border-2 text-center transition cursor-pointer"
-                      [style.border-color]="selectedRole() === r ? '#1E1E1E' : '#E5E7EB'"
-                      [style.background-color]="selectedRole() === r ? roleMeta[r].pastel : '#FFFFFF'"
-                    >
-                      <span class="block text-sm leading-none">{{ roleMeta[r].icon }}</span>
-                      <span class="block text-[11px] font-bold text-[#1E1E1E] mt-1">
-                        {{ roleMeta[r].label }}
-                      </span>
-                    </button>
-                  }
-                </div>
+            <!-- Sélecteur de rôle (Public) -->
+            <div class="pt-3 border-t border-gray-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#1E1E1E]">Rôle sur le badge</span>
+                <span class="font-google-mono text-[10px] text-[#4E5965]">
+                  {{ roleMeta[selectedRole()].label }}
+                </span>
               </div>
-            }
+              <div role="radiogroup" aria-label="Type de badge" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                @for (r of roles; track r) {
+                  <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="selectedRole() === r"
+                    (click)="selectRole(r)"
+                    class="py-2 px-2 rounded-xl border-2 text-center transition cursor-pointer"
+                    [style.border-color]="selectedRole() === r ? '#1E1E1E' : '#E5E7EB'"
+                    [style.background-color]="selectedRole() === r ? roleMeta[r].pastel : '#FFFFFF'"
+                  >
+                    <span class="block text-sm leading-none">{{ roleMeta[r].icon }}</span>
+                    <span class="block text-[11px] font-bold text-[#1E1E1E] mt-1">
+                      {{ roleMeta[r].label }}
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
           </div>
         </form>
       </div>
@@ -719,13 +716,11 @@
     <div
       role="status"
       aria-live="polite"
-      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl border-2 border-[#1E1E1E] text-sm font-bold flex items-center gap-2.5"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl border-2 border-[#1E1E1E] text-white text-sm font-bold flex items-center gap-2.5 shadow-lg max-w-[calc(100vw-2rem)]"
       [class.bg-[#1E1E1E]]="t.kind === 'success'"
-      [class.text-white]="t.kind === 'success'"
       [class.bg-[#EA4335]]="t.kind === 'error'"
-      [class.text-white]="t.kind === 'error'"
     >
-      <span>{{ t.kind === 'success' ? '✓' : '!' }}</span>
+      <span class="shrink-0">{{ t.kind === 'success' ? '✓' : '!' }}</span>
       <span>{{ t.text }}</span>
     </div>
   }

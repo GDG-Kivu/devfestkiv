@@ -86,17 +86,31 @@ describe('DpGenerator (DevFest Kivu 2026 Studio)', () => {
     expect(el.querySelector('#dp-capture-zone-profile')?.textContent).toContain('DevFest Kivu');
   });
 
-  it('enforces attendee role for non-admins and unlocks speaker/organizer/Facilitator for admins', () => {
-    component.selectRole('speaker');
-    expect(component.effectiveRole()).toBe('attendee');
-
-    isAdminSignal.set(true);
+  it('allows any visitor to switch badge roles publicly without logging in', () => {
     component.selectRole('speaker');
     fixture.detectChanges();
     expect(component.effectiveRole()).toBe('speaker');
     expect(fixture.nativeElement.querySelector('#dp-capture-zone-generator')?.textContent).toContain(
       'SPEAKER',
     );
+
+    component.selectRole('organizer');
+    fixture.detectChanges();
+    expect(component.effectiveRole()).toBe('organizer');
+    expect(fixture.nativeElement.querySelector('#dp-capture-zone-generator')?.textContent).toContain(
+      'ORGANIZER',
+    );
+  });
+
+  it('generates unique randomized export filenames based on user name and mode', () => {
+    component.fullName = 'Trésor Mfalme';
+    const dpName1 = (component as any).buildExportFileName(false) as string;
+    const dpName2 = (component as any).buildExportFileName(false) as string;
+    const avatarName = (component as any).buildExportFileName(true) as string;
+
+    expect(dpName1).toMatch(/^tresor-mfalme-dp-2026-[a-z0-9]{6}\.png$/);
+    expect(avatarName).toMatch(/^tresor-mfalme-avatar-2026-[a-z0-9]{6}\.png$/);
+    expect(dpName1).not.toBe(dpName2);
   });
 
   it('opens the cropper dialog with visible content and applies cropped portrait cleanly', (done) => {

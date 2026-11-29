@@ -113,19 +113,11 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     () => this.eventConfig.eventDocument()?.dpTemplate ?? null,
   );
 
-  effectiveRole = computed<ParticipantRole>(() =>
-    this.roleService.isAdmin() ? this.selectedRole() : 'attendee',
-  );
+  effectiveRole = computed<ParticipantRole>(() => this.selectedRole());
 
   activePalette = computed(() => COLORWAY_PALETTE[this.colorway()]);
 
   constructor() {
-    effect(() => {
-      if (!this.roleService.isAdmin()) {
-        this.selectedRole.set('attendee');
-      }
-    });
-
     // Synchronise les valeurs par défaut configurées par l'admin une seule fois au chargement
     effect(() => {
       const cfg = this.dpConfig();
@@ -240,9 +232,6 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectRole(role: ParticipantRole) {
-    if (ROLE_META[role].adminOnly && !this.roleService.isAdmin()) {
-      return;
-    }
     this.selectedRole.set(role);
   }
 
@@ -499,8 +488,19 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private toSafeName(baseName: string): string {
-    return `${baseName.trim().replace(/\s+/g, '_')}.png`;
+  private buildExportFileName(isProfile: boolean): string {
+    const slug = this.fullName
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 32);
+
+    const kind = isProfile ? 'avatar' : 'dp';
+    const rand = Math.random().toString(36).slice(2, 8);
+    const prefix = slug ? `${slug}-${kind}` : `devfest-kivu-${kind}`;
+    return `${prefix}-${this.eventConfig.year}-${rand}.png`;
   }
 
   private celebrateDownload() {
@@ -559,13 +559,11 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     if (this.isExporting()) return;
     const isProfile = this.activeTab === 'profile';
     const elementId = isProfile ? 'dp-capture-zone-profile' : 'dp-capture-zone-generator';
-    const baseName = isProfile
-      ? `${this.fullName || 'avatar'}-devfest-kivu-2026`
-      : `${this.fullName || 'badge'}-devfest-kivu-2026`;
+    const fileName = this.buildExportFileName(isProfile);
 
     const blob = await this.renderToBlob(elementId);
     if (blob) {
-      this.downloadBlob(blob, this.toSafeName(baseName));
+      this.downloadBlob(blob, fileName);
     }
   }
 
@@ -576,14 +574,12 @@ export default class DpGenerator implements OnInit, AfterViewInit, OnDestroy {
     try {
       const isProfile = this.activeTab === 'profile';
       const elementId = isProfile ? 'dp-capture-zone-profile' : 'dp-capture-zone-generator';
-      const baseName = isProfile
-        ? `${this.fullName || 'avatar'}-devfest-kivu-2026`
-        : `${this.fullName || 'badge'}-devfest-kivu-2026`;
+      const fileName = this.buildExportFileName(isProfile);
 
       const blob = await this.renderToBlob(elementId);
       if (!blob) return;
 
-      const file = new File([blob], this.toSafeName(baseName), { type: 'image/png' });
+      const file = new File([blob], fileName, { type: 'image/png' });
 
       if (this.shareService.canShareFiles(file)) {
         const done = await this.shareService.shareFile(

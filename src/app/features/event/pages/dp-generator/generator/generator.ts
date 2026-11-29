@@ -12,6 +12,7 @@ import {
   ParticipantRole,
   ROLE_META,
   ROLE_THEME,
+  getContrastTextColor,
   resolveColorway,
 } from '../../../models/participant-role.model';
 import {
@@ -65,10 +66,18 @@ export class Generator {
     return this.palette().accent;
   });
 
+  effectiveAccentText = computed<'#1E1E1E' | '#FFFFFF'>(() =>
+    getContrastTextColor(this.effectiveAccent()),
+  );
+
   effectiveHalftone = computed<string>(() => {
     if (this.role() !== 'attendee') return this.roleTheme().halftone;
     return this.palette().halftone;
   });
+
+  effectiveHalftoneText = computed<'#1E1E1E' | '#FFFFFF'>(() =>
+    getContrastTextColor(this.effectiveHalftone()),
+  );
 
   effectiveQuoteBg = computed<string>(() => {
     const cmsPrimary = this.dpConfig()?.primaryColor?.trim();

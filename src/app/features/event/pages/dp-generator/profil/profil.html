@@ -20,17 +20,33 @@
         aria-hidden="true"
       >
         <defs>
-          <pattern [attr.id]="'avatar-kivu-mat-' + uid" width="96" height="96" patternUnits="userSpaceOnUse">
-            <path
-              d="M48 8L88 48L48 88L8 48Z"
-              [attr.stroke]="palette().ink"
-              stroke-opacity="0.1"
-              stroke-width="1.8"
-            />
-            <circle cx="48" cy="48" r="3" [attr.fill]="palette().accent" fill-opacity="0.24" />
-          </pattern>
+          @if (textureMode() === 'woven') {
+            <pattern [attr.id]="'avatar-kivu-mat-' + uid" width="96" height="96" patternUnits="userSpaceOnUse">
+              <path
+                d="M48 8L88 48L48 88L8 48Z"
+                [attr.stroke]="palette().ink"
+                [attr.stroke-opacity]="palette().isDark ? 0.25 : 0.18"
+                stroke-width="2.2"
+              />
+              <circle cx="48" cy="48" r="4" [attr.fill]="palette().accent" fill-opacity="0.38" />
+            </pattern>
+          } @else {
+            <pattern [attr.id]="'avatar-dot-mat-' + uid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <circle
+                cx="14"
+                cy="14"
+                r="3.2"
+                [attr.fill]="palette().ink"
+                [attr.fill-opacity]="palette().isDark ? 0.24 : 0.16"
+              />
+            </pattern>
+          }
         </defs>
-        <rect width="1080" height="1080" [attr.fill]="'url(#avatar-kivu-mat-' + uid + ')'" />
+        @if (textureMode() === 'woven') {
+          <rect width="1080" height="1080" [attr.fill]="'url(#avatar-kivu-mat-' + uid + ')'" />
+        } @else {
+          <rect width="1080" height="1080" [attr.fill]="'url(#avatar-dot-mat-' + uid + ')'" />
+        }
       </svg>
     }
 
@@ -148,7 +164,8 @@
         <span
           class="font-google-mono text-[22px] font-bold px-3.5 py-1 rounded-full border-[2px]"
           [style.background-color]="palette().accent"
-          style="border-color: #1e1e1e; color: #1e1e1e"
+          [style.color]="accentTextColor()"
+          style="border-color: #1e1e1e"
         >
           {{ year() }}
         </span>
@@ -338,6 +355,7 @@
         <span
           class="font-google-mono text-[16px] font-bold px-2.5 py-0.5 rounded-full"
           [style.background-color]="palette().accent"
+          [style.color]="accentTextColor()"
         >
           '{{ year().toString().slice(-2) }}
         </span>
