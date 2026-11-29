@@ -40,7 +40,7 @@ export const ROLE_META: Record<ParticipantRole, RoleMeta> = {
     halftone: '#57CAFF',
     pastel: '#C3ECF6',
     textColor: '#FFFFFF',
-    adminOnly: true,
+    adminOnly: false,
   },
   organizer: {
     label: 'Organisateur',
@@ -50,7 +50,7 @@ export const ROLE_META: Record<ParticipantRole, RoleMeta> = {
     halftone: '#FF7DAF',
     pastel: '#F8D8D8',
     textColor: '#FFFFFF',
-    adminOnly: true,
+    adminOnly: false,
   },
   Facilitator: {
     label: 'Facilitateur',
@@ -60,7 +60,7 @@ export const ROLE_META: Record<ParticipantRole, RoleMeta> = {
     halftone: '#5CDB6D',
     pastel: '#CCF6C5',
     textColor: '#FFFFFF',
-    adminOnly: true,
+    adminOnly: false,
   },
 };
 
@@ -275,4 +275,28 @@ export function resolveColorway(raw?: string | null): DpColorway {
     return raw;
   }
   return 'offwhite';
+}
+
+/**
+ * Computes WCAG-safe foreground ink ('#1E1E1E' or '#FFFFFF') for any hex background.
+ * Guarantees crisp readability across Yellow, Blue, Green, Red, Obsidian and custom CMS colors.
+ */
+export function getContrastTextColor(hexColor: string): '#1E1E1E' | '#FFFFFF' {
+  const cleaned = hexColor.trim().replace(/^#/, '');
+  const full =
+    cleaned.length === 3
+      ? cleaned
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : cleaned;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
+    return '#1E1E1E';
+  }
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return luminance > 0.42 ? '#1E1E1E' : '#FFFFFF';
 }

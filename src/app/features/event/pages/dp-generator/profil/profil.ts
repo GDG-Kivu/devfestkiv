@@ -8,6 +8,7 @@ import {
   ParticipantRole,
   ProfileFrameStyle,
   ROLE_THEME,
+  getContrastTextColor,
   resolveColorway,
 } from '../../../models/participant-role.model';
 import {
@@ -45,6 +46,10 @@ export class Profil {
   palette = computed<ColorwayPalette>(() => {
     return COLORWAY_PALETTE[resolveColorway(this.profileTheme())];
   });
+
+  accentTextColor = computed<'#1E1E1E' | '#FFFFFF'>(() =>
+    getContrastTextColor(this.palette().accent),
+  );
 
   roleTheme = computed(() => ROLE_THEME[this.role()]);
 
