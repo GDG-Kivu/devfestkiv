@@ -37,7 +37,8 @@
     } @else if (eventStatus() === 'error') {
     <p>Les informations de l'événement sont momentanément indisponibles.</p>
     } @else if (isEventPast()) {
-    <h2>Rendez-vous à la prochaine édition !</h2>
+    <h2>Merci d’avoir fait vibrer DevFest Kivu {{ eventConfig.year }} !</h2>
+    <a routerLink="/feedback">Donner mon avis en 90s <span aria-hidden="true">↗</span></a>
     } @else if (isEventOngoing()) {
     <h2>{{ activeDayBadge() }}</h2>
     <a routerLink="/live_q">Questions en direct <span aria-hidden="true">↗</span></a>

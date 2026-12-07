@@ -1,0 +1,116 @@
+:host {
+  display: block;
+}
+
+.fb-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background-color: #f0f0f0;
+  overflow: hidden;
+}
+
+.fb-scroll-stage {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fb-step-enter {
+  animation: fbStepEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fb-pop-item {
+  animation: fbPopItem 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.fb-tactile {
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.fb-tactile:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.fb-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.fb-cursor {
+  display: inline-block;
+  width: 0.12em;
+  height: 0.92em;
+  margin-left: 0.08em;
+  vertical-align: -0.08em;
+  background-color: #4285f4;
+  border-radius: 2px;
+  animation: fbCursorBlink 850ms steps(2, start) infinite;
+}
+
+.fb-reveal-panel {
+  animation: fbRevealPanel 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fbStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fbPopItem {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fbRevealPanel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fbCursorBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-step-enter,
+  .fb-pop-item,
+  .fb-reveal-panel,
+  .fb-cursor {
+    animation: none !important;
+  }
+  .fb-tactile {
+    transition: none !important;
+  }
+}

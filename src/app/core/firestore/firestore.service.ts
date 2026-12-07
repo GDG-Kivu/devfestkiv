@@ -23,6 +23,7 @@ import {
 import { LiveSession } from '../../features/live-question/models/live-session.model';
 import { EventPartner } from '../../features/event/models/partner.model';
 import { EventDocument, SiteSettings } from '../../features/event/models/event.model';
+import { EventFeedback, EventFeedbackPayload } from '../../features/event/models/feedback.model';
 import { EVENT_CONFIG } from '../../config/event.config';
 import { EventSubcollection, FIRESTORE_COLLECTIONS, firestorePaths } from './firestore-paths';
 import { FirestoreResult } from '../../shared/models/firestore-result.model';
@@ -477,6 +478,36 @@ export class FirestoreService {
     const id = await this.resolveEditionId(editionId);
     return runInInjectionContext(this._injector, () =>
       deleteDoc(doc(this.fs, firestorePaths.session(id, sessionId))),
+    );
+  }
+
+  async submitEventFeedback(
+    payload: Omit<EventFeedbackPayload, 'editionId' | 'createdAt'>,
+    editionId?: string | number,
+  ): Promise<string> {
+    const id = await this.resolveEditionId(editionId);
+    const feedbackId = this.createDocId(firestorePaths.eventFeedbacks(id));
+    const docDataPayload: EventFeedbackPayload = {
+      ...payload,
+      editionId: id,
+      createdAt: serverTimestamp(),
+    };
+    await runInInjectionContext(this._injector, () =>
+      setDoc(doc(this.fs, firestorePaths.eventFeedback(id, feedbackId)), docDataPayload),
+    );
+    return feedbackId;
+  }
+
+  getEventFeedbacks(editionId?: string | number): Observable<EventFeedback[]> {
+    return this.editionIdStream(editionId).pipe(
+      switchMap((id) => this.getEventCollection<EventFeedback>(id, 'feedback')),
+    );
+  }
+
+  async deleteEventFeedback(feedbackId: string, editionId?: string | number): Promise<void> {
+    const id = await this.resolveEditionId(editionId);
+    await runInInjectionContext(this._injector, () =>
+      deleteDoc(doc(this.fs, firestorePaths.eventFeedback(id, feedbackId))),
     );
   }
 

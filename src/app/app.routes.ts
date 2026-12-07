@@ -64,6 +64,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/event/pages/dp-generator/dp-generator'),
       },
       {
+        path: 'feedback',
+        title: 'Votre avis',
+        data: {
+          description:
+            'DevFest Kivu 2026 est passé ! Partagez votre retour d’expérience en 90 secondes pour nous aider à préparer l’édition 2027.',
+          image: '/assets/dp-generator-og.png',
+          imageAlt: 'Donnez votre avis sur le DevFest Kivu 2026',
+        },
+        loadComponent: () => import('./features/event/pages/feedback/feedback'),
+      },
+      {
         path: 'tshirt-order',
         title: 'Commander un T-shirt',
         data: {

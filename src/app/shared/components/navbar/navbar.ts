@@ -187,6 +187,7 @@ export class Navbar implements OnDestroy {
     { path: '/speakers', label: 'Speakers' },
     { path: '/sponsor', label: 'Sponsors' },
     { path: '/qa', label: 'Q&A' },
+    { path: '/feedback', label: 'Feedback' },
     { path: '/live_q', label: 'Questions live' },
   ]);
 
