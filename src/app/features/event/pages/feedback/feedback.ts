@@ -370,7 +370,7 @@ export default class FeedbackPage implements OnInit, OnDestroy {
   goToStep(stepIndex: number): void {
     if (stepIndex < 0 || stepIndex >= this.steps.length) return;
     if (stepIndex > 0 && !this.canAdvanceFromStep0()) {
-      this.errorMessage.set(
+      this.showError(
         'Choisissez d’abord votre note globale (1 à 5) et votre score de recommandation (0 à 10).',
       );
       return;
@@ -401,7 +401,7 @@ export default class FeedbackPage implements OnInit, OnDestroy {
 
   async submitFeedback(): Promise<void> {
     if (!this.canSubmit()) {
-      this.errorMessage.set(
+      this.showError(
         this.emailError() ||
           'Veuillez compléter votre note globale et votre score NPS avant d’envoyer.',
       );
@@ -458,7 +458,7 @@ export default class FeedbackPage implements OnInit, OnDestroy {
       }
     } catch (err) {
       console.error('Erreur lors de l’envoi du feedback :', err);
-      this.errorMessage.set(
+      this.showError(
         'Impossible d’enregistrer votre avis pour le moment. Vérifiez votre connexion et réessayez.',
       );
     } finally {
@@ -523,6 +523,11 @@ export default class FeedbackPage implements OnInit, OnDestroy {
       this.copiedLink.set(true);
       setTimeout(() => this.copiedLink.set(false), 2600);
     }
+  }
+
+  private showError(message: string): void {
+    this.errorMessage.set(message);
+    this.scrollToTop();
   }
 
   private scrollToTop(): void {
