@@ -191,6 +191,64 @@ service cloud.firestore {
         allow read, create: if true;
         allow update, delete: if isAdmin();
       }
+
+      // Post-event feedback subcollection scoped to edition
+      // Public create (frictionless attendee submission) with strict schema validation;
+      // staff-only read (may contain optional PII); immutable after creation; admin-only delete.
+      match /feedback/{feedbackId} {
+        function validRatingAxis(value) {
+          return value is int && value >= 0 && value <= 5;
+        }
+
+        function validRatingsMap(ratings) {
+          return ratings is map
+            && ratings.keys().hasAll(['talks', 'relevance', 'technicalDepth', 'checkin', 'venue', 'avWifi', 'catering', 'swag'])
+            && ratings.keys().hasOnly(['talks', 'relevance', 'technicalDepth', 'checkin', 'venue', 'avWifi', 'catering', 'swag'])
+            && validRatingAxis(ratings.talks)
+            && validRatingAxis(ratings.relevance)
+            && validRatingAxis(ratings.technicalDepth)
+            && validRatingAxis(ratings.checkin)
+            && validRatingAxis(ratings.venue)
+            && validRatingAxis(ratings.avWifi)
+            && validRatingAxis(ratings.catering)
+            && validRatingAxis(ratings.swag);
+        }
+
+        function validFeedback(data) {
+          return data.keys().hasAll([
+              'editionId', 'overallRating', 'npsScore', 'role', 'daysAttended',
+              'highlights', 'favoriteSpeaker', 'ratings', 'bestMemory',
+              'allowTestimonial', 'improvements', 'topics2027', 'name',
+              'email', 'createdAt'
+            ])
+            && data.keys().hasOnly([
+              'editionId', 'overallRating', 'npsScore', 'role', 'daysAttended',
+              'highlights', 'favoriteSpeaker', 'ratings', 'bestMemory',
+              'allowTestimonial', 'improvements', 'topics2027', 'name',
+              'email', 'createdAt'
+            ])
+            && data.editionId is string && data.editionId.size() > 0 && data.editionId.size() <= 64 && data.editionId == editionId
+            && data.overallRating is int && data.overallRating >= 1 && data.overallRating <= 5
+            && data.npsScore is int && data.npsScore >= 0 && data.npsScore <= 10
+            && data.role is string && data.role in ['attendee', 'speaker', 'volunteer', 'sponsor', 'organizer']
+            && data.daysAttended is list && data.daysAttended.size() <= 5
+            && data.highlights is list && data.highlights.size() <= 15
+            && data.favoriteSpeaker is string && data.favoriteSpeaker.size() <= 120
+            && validRatingsMap(data.ratings)
+            && data.bestMemory is string && data.bestMemory.size() <= 1000
+            && data.allowTestimonial is bool
+            && data.improvements is string && data.improvements.size() <= 1000
+            && data.topics2027 is list && data.topics2027.size() <= 15
+            && data.name is string && data.name.size() <= 120
+            && data.email is string && data.email.size() <= 254 && (data.email == '' || data.email.matches('^.+@.+$'))
+            && data.createdAt is timestamp && data.createdAt == request.time;
+        }
+
+        allow create: if validFeedback(request.resource.data);
+        allow read: if isStaff();
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
     }
   }
 }

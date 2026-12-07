@@ -12,6 +12,7 @@ export const FIRESTORE_COLLECTIONS = {
   remote: 'remote',
   emojis: 'emojis',
   tshirtOrders: 'tshirtOrders',
+  feedback: 'feedback',
 } as const;
 
 export type EventSubcollection =
@@ -26,7 +27,8 @@ export type EventSubcollection =
   | 'gallery'
   | 'albums'
   | 'questionQuotas'
-  | 'tshirtOrders';
+  | 'tshirtOrders'
+  | 'feedback';
 
 const eventPath = (editionId: string | number) =>
   `${FIRESTORE_COLLECTIONS.events}/${String(editionId)}`;
@@ -53,4 +55,8 @@ export const firestorePaths = {
     `${eventPath(editionId)}/${FIRESTORE_COLLECTIONS.tshirtOrders}`,
   eventTshirtOrder: (editionId: string | number, orderId: string) =>
     `${eventPath(editionId)}/${FIRESTORE_COLLECTIONS.tshirtOrders}/${orderId}`,
+  eventFeedbacks: (editionId: string | number) =>
+    `${eventPath(editionId)}/${FIRESTORE_COLLECTIONS.feedback}`,
+  eventFeedback: (editionId: string | number, feedbackId: string) =>
+    `${eventPath(editionId)}/${FIRESTORE_COLLECTIONS.feedback}/${feedbackId}`,
 };

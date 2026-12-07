@@ -54,6 +54,24 @@
             </svg>
             <span>Commandes T-shirts</span>
           </button>
+
+          <button
+            type="button"
+            [attr.aria-pressed]="activeTab() === 'feedback'"
+            (click)="activeTab.set('feedback')"
+            [class.border-[#00458f]]="activeTab() === 'feedback'"
+            [class.text-[#00458f]]="activeTab() === 'feedback'"
+            [class.font-bold]="activeTab() === 'feedback'"
+            [class.border-transparent]="activeTab() !== 'feedback'"
+            [class.text-gray-500]="activeTab() !== 'feedback'"
+            [class.hover:text-gray-900]="activeTab() !== 'feedback'"
+            class="flex items-center gap-2 py-4 px-1 border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#174ea6]"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h6m-8 8l4-4h10a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Feedbacks</span>
+          </button>
         }
 
         <!-- Tab 3: Module CMS (Admin & Content Manager) -->
@@ -169,6 +187,11 @@
     <!-- TAB 2: T-SHIRTS MODULE (Admin & Staff) -->
     @if (activeTab() === 'tshirts' && (roles.isAdmin() || roles.isStaff())) {
       <app-admin-tshirt-orders />
+    }
+
+    <!-- TAB 2B: FEEDBACKS MODULE (Admin & Staff) -->
+    @if (activeTab() === 'feedback' && (roles.isAdmin() || roles.isStaff())) {
+      <app-admin-feedback />
     }
 
     <!-- TAB 3: CMS MODULE (Admin & Content Manager) -->
